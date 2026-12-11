@@ -1,0 +1,3540 @@
+--!nocheck
+--========================================================--
+-- KEY SYSTEM (3 tries, then the script stops)
+--========================================================--
+do
+	local KEY = "GetDoxxedDork"   -- <- put your password here
+	local MAX_TRIES = 3
+
+	local Players = game:GetService("Players")
+	local CoreGui = game:GetService("CoreGui")
+	local lp = Players.LocalPlayer
+
+	local C = {
+	bg = Color3.fromRGB(8, 4, 4),
+	card = Color3.fromRGB(20, 10, 10),
+	input = Color3.fromRGB(14, 7, 7),
+	border = Color3.fromRGB(140, 20, 20),
+	white = Color3.fromRGB(235, 40, 40),
+	ink = Color3.fromRGB(8, 4, 4),
+	muted = Color3.fromRGB(190, 120, 120),
+	bad = Color3.fromRGB(255, 90, 90),
+	good = Color3.fromRGB(255, 210, 210),
+}
+
+		local gui = Instance.new("ScreenGui")
+	gui.Name = "Swatted"
+	gui.ResetOnSpawn = false
+	gui.IgnoreGuiInset = true
+	gui.DisplayOrder = 999999
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+
+	local parented = false
+	pcall(function()
+		if gethui then
+			gui.Parent = gethui()
+			parented = true
+		end
+	end)
+	if not parented then
+		pcall(function()
+			gui.Parent = CoreGui
+			parented = true
+		end)
+	end
+	if not parented then
+		gui.Parent = lp:WaitForChild("PlayerGui")
+	end
+	print("[KeySystem] GUI created, parent:", gui.Parent and gui.Parent.Name)
+
+	local function round(obj, r)
+		local c = Instance.new("UICorner")
+		c.CornerRadius = UDim.new(0, r)
+		c.Parent = obj
+	end
+	local function stroke(obj)
+		local s = Instance.new("UIStroke")
+		s.Color = C.border
+		s.Thickness = 1
+		s.Parent = obj
+	end
+
+	local card = Instance.new("Frame")
+	card.Size = UDim2.new(0, 280, 0, 190)
+	card.Position = UDim2.new(0.5, -140, 0.5, -95)
+	card.BackgroundColor3 = C.bg
+	card.Active = true
+	card.Draggable = true
+	card.Parent = gui
+	round(card, 11)
+	stroke(card)
+
+	local title = Instance.new("TextLabel")
+	title.BackgroundTransparency = 1
+	title.Position = UDim2.new(0, 14, 0, 12)
+	title.Size = UDim2.new(1, -28, 0, 22)
+	title.Font = Enum.Font.GothamBold
+	title.Text = "Swatted · 999"
+	title.TextColor3 = C.white
+	title.TextSize = 14
+	title.TextXAlignment = Enum.TextXAlignment.Left
+	title.Parent = card
+
+	local box = Instance.new("TextBox")
+	box.Position = UDim2.new(0, 14, 0, 46)
+	box.Size = UDim2.new(1, -28, 0, 38)
+	box.BackgroundColor3 = C.input
+	box.Font = Enum.Font.GothamMedium
+	box.PlaceholderText = "Password"
+	box.PlaceholderColor3 = C.muted
+	box.Text = ""
+	box.TextColor3 = C.white
+	box.TextSize = 13
+	box.ClearTextOnFocus = false
+	box.Parent = card
+	round(box, 7)
+	stroke(box)
+
+	local status = Instance.new("TextLabel")
+	status.BackgroundTransparency = 1
+	status.Position = UDim2.new(0, 14, 0, 92)
+	status.Size = UDim2.new(1, -28, 0, 20)
+	status.Font = Enum.Font.GothamMedium
+	status.Text = "Tries left: " .. MAX_TRIES
+	status.TextColor3 = C.muted
+	status.TextSize = 12
+	status.TextXAlignment = Enum.TextXAlignment.Left
+	status.Parent = card
+
+	local submit = Instance.new("TextButton")
+	submit.Position = UDim2.new(0, 14, 0, 124)
+	submit.Size = UDim2.new(1, -28, 0, 40)
+	submit.BackgroundColor3 = C.white
+	submit.Font = Enum.Font.GothamBold
+	submit.Text = "UNLOCK"
+	submit.TextColor3 = C.ink
+	submit.TextSize = 13
+	submit.Parent = card
+	round(submit, 7)
+
+	local tries, locked, result = 0, false, nil
+
+	local function attempt()
+		if locked then return end
+		if box.Text == KEY then
+			locked = true
+			status.Text = "Correct. Loading..."
+			status.TextColor3 = C.good
+			task.wait(0.6)
+			result = "ok"
+			return
+		end
+		tries += 1
+		local left = MAX_TRIES - tries
+		box.Text = ""
+		if left <= 0 then
+			locked = true
+			status.Text = "Too many wrong attempts."
+			status.TextColor3 = C.bad
+			task.wait(1.5)
+			result = "fail"
+		else
+			status.Text = "Wrong key. Tries left: " .. left
+			status.TextColor3 = C.bad
+		end
+	end
+
+	submit.MouseButton1Click:Connect(attempt)
+	box.FocusLost:Connect(function(enterPressed)
+		if enterPressed then attempt() end
+	end)
+
+	repeat task.wait() until result
+	gui:Destroy()
+
+	if result ~= "ok" then
+		-- lp:Kick("Invalid key")   -- uncomment to also kick the player
+		error("Key system: too many wrong attempts")
+	end
+end
+--========================================================--
+--  OPTIMIZED CT SYSTEM v3.1 (DELTA - CFRAME ATOM & VOID)
+--  Silent Execution | GUI-Only | Mobile Tabbed Layout
+--  Features: Direct CFrame TP & Atom Orbit (800 Speed),
+--  Attack All (Low-HP Auto Switch), Double M1 -> M2 Combo,
+--  Once-Per-Reset Proximity Auto Aura,
+--  Auto Equip Weapon (Knife / ShortSword) Before Combos,
+--  Continuous Void Sink Reset, Normal Auto Reset,
+--  MM2 Orbit Spectate
+--========================================================--
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local CoreGui = game:GetService("CoreGui")
+local HttpService = game:GetService("HttpService")
+local Stats = game:GetService("Stats")
+
+local player = Players.LocalPlayer
+local followConnection = nil
+
+local mode = "idle"
+local attackTarget = nil
+local panicMode = false
+
+-- Attack All state
+local attackAllMode = false
+local currentAllTarget = nil
+local firstAllTarget = nil
+local ATTACK_ALL_SWITCH_HP = 5
+local setAttackAllToggleUI = nil
+
+local FLOAT_HEIGHT = 2
+local HITBOX_MAX_SIZE = 50
+local HITBOX_SIZE = math.min(100, HITBOX_MAX_SIZE)
+local HITBOX_ENABLED = true
+local BLOCK_ENABLED = true
+local PREDICT_ENABLED = false
+local PREDICT_FACTOR = 0.18
+local NOCLIP_ENABLED = true
+local SILENT_AIM_ENABLED = false
+local AUTO_EQUIP_WEAPON = true
+local EQUIP_WEAPON_TYPE = "Knife" -- "Knife", "ShortSword", or "Katana"
+local AUTO_AURA_ENABLED = true
+local AURA_PROXIMITY_DISTANCE = 18
+
+-- Once-per-reset Aura tracking
+local currentLifeAuraToken = 0
+local auraUsedThisLife = false
+local setWeaponTypeUI = nil
+
+local AUTO_RESET_ENABLED = false
+local AUTO_RESET_COOLDOWN = 10
+local NORMAL_AUTO_RESET_ENABLED = false
+local normalResetToken = 0
+local lastNormalResetClock = os.clock()
+
+local autoResetToken = 0
+local lastCharacterResetClock = os.clock()
+local isVoidResetting = false
+local voidResetSession = 0
+local voidResetStartClock = 0
+local targetResetCooldownClock = 0
+
+-- Continuous Void Sink parameters
+local VOID_SINK_SPEED = 2700
+local VOID_DEPTH_LIMIT = 500
+
+local UNLIMITED_M1_ENABLED = true
+local DOUBLE_M1_M2_ENABLED = true
+local NCD_ENABLED = false
+
+-- Weapon equip lock so combos wait until equipping finishes
+local isEquippingWeapon = false
+local equipToken = 0
+
+-- CFrame Atom-Shape Orbit defaults: 7 studs away, speed 800, moveStep 65
+local destroyTarget = nil
+local followTarget = nil
+local huntNames = {}
+local huntEnabled = false
+local huntToken = 0
+local HUNT_USE_COOK = true
+local HUNT_SWITCH_SECONDS = 20
+local setHuntToggleUI = nil
+local refreshHuntLabel = nil
+local stopHunt = nil
+local FOLLOW_SIDE_DISTANCE = 3   -- negative = left side
+local FOLLOW_HEIGHT = 0
+local FOLLOW_FORWARD = 0         -- positive = in front, negative = behind
+local PROTECT_HEIGHT = 2
+local DESTROY_RADIUS = 7
+local DESTROY_SPEED = 800
+local DESTROY_MOVE_STEP = 65
+local MAX_SAFE_GLIDE_SPEED = 5000
+local orbitPhase = 0
+local BOTH_DIR_ORBIT_ENABLED = false
+local BOTH_DIR_FLIP_INTERVAL = 1
+local bothDirSign = 1
+local bothDirTimer = 0
+-- Protect orbit (horizontal only, faces away from target)
+local protectCfg = {
+	style = "atom", -- "atom" (Cook) or "protect"
+	radius = 7,
+	speed = 800,
+	step = 65,
+}
+function protectCfg.offset(t, radius)
+	return Vector3.new(math.cos(t) * radius, 0, math.sin(t) * radius)
+end
+local savedAutoRotate = nil
+
+-- MM2-style Spectate state while orbiting
+local spectateAnchorPart = nil
+local savedCameraType = nil
+local savedCameraSubject = nil
+local isSpectatingOrbit = false
+
+local immunePlayers = {}
+local permanentImmuneNames = {}
+local refreshImmuneUI = nil
+local saveConfig = nil
+
+--========================================================--
+-- BLACK LOADING SCREEN REMOVER
+--========================================================--
+
+local function isBlackLoadingOverlay(guiObj)
+	if not guiObj or not guiObj:IsA("GuiObject") then return false end
+	if guiObj:IsDescendantOf(CoreGui) and guiObj.Name == "ctScriptMenuGui" then return false end
+
+	local nameLower = guiObj.Name:lower()
+	local isLoadingName = nameLower:find("load")
+		or nameLower:find("fade")
+		or nameLower:find("black")
+		or nameLower:find("screen")
+		or nameLower:find("transition")
+
+	local bg = guiObj.BackgroundColor3
+	local isNearBlack = (bg.R * 255 <= 18) and (bg.G * 255 <= 18) and (bg.B * 255 <= 18)
+	local isOpaque = guiObj.BackgroundTransparency <= 0.15
+
+	local vpSize = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(1920, 1080)
+	local absSize = guiObj.AbsoluteSize
+	local coversScreen = (absSize.X >= vpSize.X * 0.65 and absSize.Y >= vpSize.Y * 0.65)
+		or (guiObj.Size.X.Scale >= 0.8 and guiObj.Size.Y.Scale >= 0.8)
+
+	if coversScreen and isNearBlack and isOpaque then
+		return true
+	end
+	if isLoadingName and isNearBlack and coversScreen then
+		return true
+	end
+	return false
+end
+
+local function sweepLoadingScreens()
+	pcall(function()
+		local pg = player:FindFirstChildOfClass("PlayerGui")
+		if pg then
+			for _, gui in ipairs(pg:GetChildren()) do
+				if gui:IsA("ScreenGui") then
+					local gName = gui.Name:lower()
+					if gName:find("load") or gName:find("black") or gName:find("transition") then
+						gui.Enabled = false
+						gui:Destroy()
+					else
+						for _, desc in ipairs(gui:GetDescendants()) do
+							if isBlackLoadingOverlay(desc) then
+								desc.Visible = false
+								desc.BackgroundTransparency = 1
+							end
+						end
+					end
+				end
+			end
+		end
+	end)
+
+	pcall(function()
+		for _, gui in ipairs(CoreGui:GetChildren()) do
+			if gui:IsA("ScreenGui") and gui.Name ~= "ctScriptMenuGui" then
+				local gName = gui.Name:lower()
+				if gName:find("load") or gName:find("black") then
+					gui.Enabled = false
+					pcall(function() gui:Destroy() end)
+				else
+					for _, desc in ipairs(gui:GetDescendants()) do
+						if isBlackLoadingOverlay(desc) then
+							desc.Visible = false
+							desc.BackgroundTransparency = 1
+						end
+					end
+				end
+			end
+		end
+	end)
+end
+
+task.spawn(function()
+	while true do
+		sweepLoadingScreens()
+		task.wait(2)
+	end
+end)
+
+--========================================================--
+-- PERSISTENT CONFIG & IMMUNE SAVE (DELTA FILE API)
+--========================================================--
+
+local configFileName = "CTSystem_Config.json"
+local legacySafeFileName = "CTSystem_PermanentSafe.json"
+
+saveConfig = function()
+	pcall(function()
+		if not writefile then return end
+		local payload = {
+			permanentImmuneNames = permanentImmuneNames,
+			orbit = {
+				radius = DESTROY_RADIUS,
+				speed = DESTROY_SPEED,
+				moveStep = DESTROY_MOVE_STEP,
+				floatHeight = FLOAT_HEIGHT,
+			},
+			autoReset = {
+				enabled = AUTO_RESET_ENABLED,
+				normalEnabled = NORMAL_AUTO_RESET_ENABLED,
+				cooldown = AUTO_RESET_COOLDOWN,
+			},
+			combat = {
+				hitboxSize = math.clamp(HITBOX_SIZE, 2, HITBOX_MAX_SIZE),
+				hitboxEnabled = HITBOX_ENABLED,
+				blockEnabled = BLOCK_ENABLED,
+				predictEnabled = PREDICT_ENABLED,
+				silentAimEnabled = SILENT_AIM_ENABLED,
+				unlimitedM1Enabled = UNLIMITED_M1_ENABLED,
+				doubleM1M2Enabled = DOUBLE_M1_M2_ENABLED,
+				ncdEnabled = NCD_ENABLED,
+				autoEquipWeapon = AUTO_EQUIP_WEAPON,
+				equipWeaponType = EQUIP_WEAPON_TYPE,
+				autoAuraEnabled = AUTO_AURA_ENABLED,
+				noclipEnabled = NOCLIP_ENABLED,
+			},
+		}
+		writefile(configFileName, HttpService:JSONEncode(payload))
+	end)
+end
+
+pcall(function()
+	local loaded = false
+	if isfile and readfile and isfile(configFileName) then
+		local raw = readfile(configFileName)
+		local data = HttpService:JSONDecode(raw)
+		if type(data) == "table" then
+			loaded = true
+			if type(data.permanentImmuneNames) == "table" then
+				permanentImmuneNames = data.permanentImmuneNames
+			end
+			if type(data.orbit) == "table" then
+				if type(data.orbit.radius) == "number" then DESTROY_RADIUS = math.clamp(data.orbit.radius, 1, 50) end
+				if type(data.orbit.speed) == "number" then DESTROY_SPEED = math.clamp(data.orbit.speed, 1, MAX_SAFE_GLIDE_SPEED) end
+				if type(data.orbit.moveStep) == "number" then DESTROY_MOVE_STEP = math.clamp(data.orbit.moveStep, 1, 250) end
+				if type(data.orbit.floatHeight) == "number" then FLOAT_HEIGHT = math.clamp(data.orbit.floatHeight, -50, 100) end
+			end
+			if type(data.autoReset) == "table" then
+				if type(data.autoReset.enabled) == "boolean" then AUTO_RESET_ENABLED = data.autoReset.enabled end
+				if type(data.autoReset.normalEnabled) == "boolean" then NORMAL_AUTO_RESET_ENABLED = data.autoReset.normalEnabled end
+				if type(data.autoReset.cooldown) == "number" then AUTO_RESET_COOLDOWN = math.clamp(data.autoReset.cooldown, 2, 120) end
+			end
+			if type(data.combat) == "table" then
+				if type(data.combat.hitboxSize) == "number" then HITBOX_SIZE = math.clamp(data.combat.hitboxSize, 2, HITBOX_MAX_SIZE) end
+				if type(data.combat.hitboxEnabled) == "boolean" then HITBOX_ENABLED = data.combat.hitboxEnabled end
+				if type(data.combat.blockEnabled) == "boolean" then BLOCK_ENABLED = data.combat.blockEnabled end
+				if type(data.combat.predictEnabled) == "boolean" then PREDICT_ENABLED = data.combat.predictEnabled end
+				if type(data.combat.silentAimEnabled) == "boolean" then SILENT_AIM_ENABLED = data.combat.silentAimEnabled end
+				if type(data.combat.unlimitedM1Enabled) == "boolean" then UNLIMITED_M1_ENABLED = data.combat.unlimitedM1Enabled end
+				if type(data.combat.doubleM1M2Enabled) == "boolean" then DOUBLE_M1_M2_ENABLED = data.combat.doubleM1M2Enabled end
+				if type(data.combat.ncdEnabled) == "boolean" then NCD_ENABLED = data.combat.ncdEnabled end
+				if type(data.combat.autoEquipWeapon) == "boolean" then AUTO_EQUIP_WEAPON = data.combat.autoEquipWeapon end
+				if type(data.combat.autoEquipKnife) == "boolean" and type(data.combat.autoEquipWeapon) ~= "boolean" then
+					AUTO_EQUIP_WEAPON = data.combat.autoEquipKnife
+				end
+												if data.combat.equipWeaponType == "ShortSword" or data.combat.equipWeaponType == "Knife" or data.combat.equipWeaponType == "Katana" then
+					EQUIP_WEAPON_TYPE = data.combat.equipWeaponType
+				end
+				if type(data.combat.autoAuraEnabled) == "boolean" then AUTO_AURA_ENABLED = data.combat.autoAuraEnabled end
+				if type(data.combat.noclipEnabled) == "boolean" then NOCLIP_ENABLED = data.combat.noclipEnabled end
+			end
+		end
+	end
+
+	if not loaded and isfile and readfile and isfile(legacySafeFileName) then
+		local content = readfile(legacySafeFileName)
+		local decoded = HttpService:JSONDecode(content)
+		if type(decoded) == "table" then
+			permanentImmuneNames = decoded
+		end
+	end
+end)
+
+local function savePermanentSafe()
+	saveConfig()
+end
+
+local attackResetToken = 0
+local targetRemovingConnection = nil
+local targetWatchConnections = {}
+
+-- NPC Attack variables
+local npcAttackTarget = nil
+local npcAttackEnabled = false
+local npcAttackConnection = nil
+
+--========================================================--
+-- HELPERS, MM2 SPECTATE, VOID SINK RESET & CFRAME ATOM ORBIT
+--========================================================--
+
+local function getHRP(plr)
+	local p = plr or player
+	return p.Character and p.Character:FindFirstChild("HumanoidRootPart")
+end
+
+local function getHumanoid(plr)
+	local p = plr or player
+	return p.Character and p.Character:FindFirstChildOfClass("Humanoid")
+end
+
+local function resetLifeAuraState()
+	currentLifeAuraToken = currentLifeAuraToken + 1
+	auraUsedThisLife = false
+end
+
+local function getActiveCombatTarget()
+	if mode == "destroy" and destroyTarget and destroyTarget.Parent == Players then
+		return destroyTarget
+	elseif mode == "attack" and attackTarget and attackTarget.Parent == Players then
+		return attackTarget
+	end
+	return nil
+end
+
+-- Fires "Aura Farm" once per life/reset once close enough to the active target
+local function tryTriggerProximityAuraOnce(targetPlr)
+	if not AUTO_AURA_ENABLED or isVoidResetting or isEquippingWeapon then return false end
+	if auraUsedThisLife then return false end
+
+	local activeT = targetPlr or getActiveCombatTarget()
+	if not activeT or activeT.Parent ~= Players then return false end
+
+	local myHRP = getHRP(player)
+	local myHum = getHumanoid(player)
+	local tHRP = getHRP(activeT)
+	if not myHRP or not myHum or myHum.Health <= 0 or not tHRP then return false end
+
+	local dist = (myHRP.Position - tHRP.Position).Magnitude
+	if dist > AURA_PROXIMITY_DISTANCE then return false end
+
+	auraUsedThisLife = true
+	local lifeId = currentLifeAuraToken
+
+	task.spawn(function()
+		if lifeId ~= currentLifeAuraToken or not AUTO_AURA_ENABLED or isVoidResetting then return end
+		pcall(function()
+			local args = {
+				"Aura Farm"
+			}
+			local remote = ReplicatedStorage:FindFirstChild("ActionRemote")
+				or ReplicatedStorage:WaitForChild("ActionRemote", 5)
+			if remote then
+				remote:FireServer(unpack(args))
+			end
+		end)
+	end)
+
+	return true
+end
+
+local function getPredictedPosition(targetHRP)
+	if not PREDICT_ENABLED then
+		return targetHRP.Position
+	end
+	local vel = (targetHRP.AssemblyLinearVelocity and targetHRP.AssemblyLinearVelocity.Magnitude > 0.1)
+		and targetHRP.AssemblyLinearVelocity
+		or targetHRP.Velocity
+	return targetHRP.Position + (vel * PREDICT_FACTOR)
+end
+
+local function ensureSpectateAnchor()
+	if spectateAnchorPart and spectateAnchorPart.Parent then
+		return spectateAnchorPart
+	end
+	local part = Instance.new("Part")
+	part.Name = "CT_OrbitSpectateAnchor"
+	part.Size = Vector3.new(1, 1, 1)
+	part.Transparency = 1
+	part.Anchored = true
+	part.CanCollide = false
+	part.CanTouch = false
+	part.CanQuery = false
+	part.Parent = workspace
+	spectateAnchorPart = part
+	return part
+end
+
+local function updateOrbitSpectate(targetPlr)
+	local cam = workspace.CurrentCamera
+	if not cam then return end
+
+	if not targetPlr or targetPlr.Parent ~= Players or not targetPlr.Character then
+		return
+	end
+	local tHRP = getHRP(targetPlr)
+	if not tHRP then return end
+
+	if not isSpectatingOrbit then
+		savedCameraType = cam.CameraType
+		savedCameraSubject = cam.CameraSubject
+		isSpectatingOrbit = true
+	end
+
+	local anchor = ensureSpectateAnchor()
+	anchor.CFrame = CFrame.new(tHRP.Position + Vector3.new(0, 1.5, 0))
+
+	if cam.CameraType ~= Enum.CameraType.Custom then
+		cam.CameraType = Enum.CameraType.Custom
+	end
+	if cam.CameraSubject ~= anchor then
+		cam.CameraSubject = anchor
+	end
+end
+
+local function stopOrbitSpectate()
+	if not isSpectatingOrbit then return end
+	isSpectatingOrbit = false
+
+	local cam = workspace.CurrentCamera
+	if cam then
+		cam.CameraType = (savedCameraType and savedCameraType ~= Enum.CameraType.Scriptable)
+			and savedCameraType
+			or Enum.CameraType.Custom
+		local myHum = getHumanoid(player)
+		cam.CameraSubject = myHum or savedCameraSubject
+	end
+
+	savedCameraType = nil
+	savedCameraSubject = nil
+
+	if spectateAnchorPart then
+		pcall(function()
+			spectateAnchorPart:Destroy()
+		end)
+		spectateAnchorPart = nil
+	end
+end
+
+-- Atom-shape electron shells: 3 tilted orbital planes around the target
+local ATOM_SHELL_TILTS = {
+	CFrame.Angles(math.rad(60), math.rad(0), math.rad(25)),
+	CFrame.Angles(math.rad(-60), math.rad(60), math.rad(-25)),
+	CFrame.Angles(math.rad(15), math.rad(-60), math.rad(75)),
+}
+
+local function evalAtomOffset(t, radius)
+	local shellCount = #ATOM_SHELL_TILTS
+	local shellIndex = (math.floor(t / (math.pi * 2)) % shellCount) + 1
+	local localAngle = t
+
+	local rx = radius
+	local rz = radius * 0.42
+	local localPos = Vector3.new(
+		math.cos(localAngle) * rx,
+		0,
+		math.sin(localAngle) * rz
+	)
+
+	local tiltCF = ATOM_SHELL_TILTS[shellIndex]
+	return tiltCF:VectorToWorldSpace(localPos)
+end
+
+-- Auto Equip Weapon ("Knife" or "ShortSword"): blocks combos until equipped
+local function getWeaponToolName()
+	if EQUIP_WEAPON_TYPE == "Katana" then
+		return "Katana"
+	elseif EQUIP_WEAPON_TYPE == "ShortSword" then
+		return "ShortSword"
+	end
+	return "Knife"
+end
+
+local function equipWeapon(delaySeconds, forceEquip)
+	local weaponName = getWeaponToolName()
+	if not AUTO_EQUIP_WEAPON and not forceEquip then
+		return
+	end
+
+	equipToken = equipToken + 1
+	local myToken = equipToken
+	isEquippingWeapon = true
+
+	local doneEvent = Instance.new("BindableEvent")
+	local completed = false
+
+	local function finishEquip()
+		if completed then return end
+		completed = true
+		if equipToken == myToken then
+			isEquippingWeapon = false
+		end
+		doneEvent:Fire()
+	end
+
+	task.spawn(function()
+		if delaySeconds and delaySeconds > 0 then
+			task.wait(delaySeconds)
+		end
+		if myToken ~= equipToken or isVoidResetting then
+			finishEquip()
+			return
+		end
+
+		local char = player.Character
+		local hum = char and char:FindFirstChildOfClass("Humanoid")
+		if not char or not hum or hum.Health <= 0 then
+			finishEquip()
+			return
+		end
+
+		pcall(function()
+			local args = {
+				weaponName
+			}
+			local remote = ReplicatedStorage:FindFirstChild("EquippingRemote")
+				or ReplicatedStorage:WaitForChild("EquippingRemote", 5)
+			if remote then
+				remote:FireServer(unpack(args))
+			end
+		end)
+
+		task.wait(0.14)
+		if myToken ~= equipToken or isVoidResetting then
+			finishEquip()
+			return
+		end
+
+		pcall(function()
+			local bp = player:FindFirstChildOfClass("Backpack")
+			local searchLower = weaponName:lower()
+			if bp and char and hum and hum.Health > 0 then
+				for _, item in ipairs(bp:GetChildren()) do
+					if item:IsA("Tool") and item.Name:lower():find(searchLower) then
+						hum:EquipTool(item)
+						break
+					end
+				end
+			end
+		end)
+
+		task.wait(0.06)
+		finishEquip()
+	end)
+
+	return doneEvent.Event
+end
+
+local function restoreAutoRotate()
+	local hum = getHumanoid(player)
+	if hum and savedAutoRotate ~= nil then
+		hum.AutoRotate = savedAutoRotate
+	end
+	savedAutoRotate = nil
+end
+
+local function lockAutoRotateForAim()
+	local hum = getHumanoid(player)
+	if hum then
+		if savedAutoRotate == nil then
+			savedAutoRotate = hum.AutoRotate
+		end
+		if hum.PlatformStand then
+			hum.PlatformStand = false
+		end
+		hum.AutoRotate = false
+	end
+end
+
+local function setCharacterNoclipParts(charModel, state)
+	if not charModel then return end
+	for _, part in ipairs(charModel:GetDescendants()) do
+		if part:IsA("BasePart") then
+			pcall(function()
+				part.Anchored = false
+				part.CanCollide = state
+			end)
+		end
+	end
+end
+
+-- Continuous Void Sink Reset
+local function performVoidReset(waitForRespawn)
+		if isVoidResetting then
+		if waitForRespawn then
+			local t0 = os.clock()
+			while isVoidResetting and (os.clock() - t0) < 5 do
+				task.wait(0.05)
+			end
+			return player.Character
+		end
+		return nil
+	end
+
+	local startChar = player.Character
+	local startHRP = startChar and startChar:FindFirstChild("HumanoidRootPart")
+	local startHum = startChar and startChar:FindFirstChildOfClass("Humanoid")
+	if not startChar or not startChar.Parent or not startHRP or not startHum or startHum.Health <= 0 then
+		return nil
+	end
+
+	isVoidResetting = true
+	voidResetStartClock = os.clock()
+	isEquippingWeapon = false
+	voidResetSession = voidResetSession + 1
+	local sessionId = voidResetSession
+	lastCharacterResetClock = os.clock()
+	lastNormalResetClock = os.clock()
+
+	setCharacterNoclipParts(startChar, false)
+	pcall(function()
+		startHum:ChangeState(Enum.HumanoidStateType.Physics)
+		startHum.PlatformStand = false
+	end)
+
+	local respawnedEvent = Instance.new("BindableEvent")
+	local finished = false
+	local triggeredDeathOnce = false
+
+	local function finishReset(spawned)
+		if finished or voidResetSession ~= sessionId then return end
+		finished = true
+		lastCharacterResetClock = os.clock()
+		lastNormalResetClock = os.clock()
+		isVoidResetting = false
+		resetLifeAuraState()
+		equipWeapon(0.25)
+		respawnedEvent:Fire(spawned)
+	end
+
+	local charAddedConn
+	charAddedConn = player.CharacterAdded:Connect(function(newChar)
+		if charAddedConn then
+			charAddedConn:Disconnect()
+			charAddedConn = nil
+		end
+		task.spawn(function()
+			newChar:WaitForChild("HumanoidRootPart", 6)
+			finishReset(newChar)
+		end)
+	end)
+
+	task.spawn(function()
+		local startY = startHRP.Position.Y
+		local elapsed = 0
+
+		while not finished and voidResetSession == sessionId and elapsed < 1.2 do
+			local dt = RunService.Heartbeat:Wait()
+			elapsed = elapsed + dt
+
+			local curChar = player.Character
+			if not curChar or not curChar.Parent or curChar ~= startChar then
+				break
+			end
+
+			local curHRP = curChar:FindFirstChild("HumanoidRootPart")
+			local curHum = curChar:FindFirstChildOfClass("Humanoid")
+			if not curHRP or not curHum then
+				break
+			end
+
+			pcall(function()
+				curHRP.Anchored = false
+				curHRP.CanCollide = false
+				curHRP.AssemblyLinearVelocity = Vector3.new(0, -VOID_SINK_SPEED, 0)
+				curHRP.AssemblyAngularVelocity = Vector3.zero
+				curHRP.CFrame += Vector3.new(0, -VOID_SINK_SPEED * dt, 0)
+			end)
+
+			if curHum.Health <= 0 or curHRP.Position.Y < (startY - VOID_DEPTH_LIMIT) then
+				if not triggeredDeathOnce and curHum.Health > 0 then
+					triggeredDeathOnce = true
+					pcall(function()
+						curHum.Health = 0
+						curChar:BreakJoints()
+					end)
+				end
+				break
+			end
+		end
+
+		if not finished and voidResetSession == sessionId and not triggeredDeathOnce then
+			local curChar = player.Character
+			local curHum = curChar and curChar:FindFirstChildOfClass("Humanoid")
+			if curChar == startChar and curHum and curHum.Health > 0 then
+				triggeredDeathOnce = true
+				pcall(function()
+					curHum.Health = 0
+					curChar:BreakJoints()
+				end)
+			end
+		end
+
+		while not finished and voidResetSession == sessionId and elapsed < 2.0 do
+			if player.Character ~= startChar then
+				break
+			end
+			elapsed = elapsed + RunService.Heartbeat:Wait()
+		end
+
+		if not finished and voidResetSession == sessionId then
+			if charAddedConn then
+				charAddedConn:Disconnect()
+				charAddedConn = nil
+			end
+			finishReset(player.Character)
+		end
+	end)
+
+		local spawnedChar = nil
+	if waitForRespawn then
+		local waitStart = os.clock()
+		while not finished and (os.clock() - waitStart) < 5 do
+			task.wait(0.05)
+		end
+		spawnedChar = player.Character
+	else
+		task.delay(2.0, function()
+			if not finished and voidResetSession == sessionId then
+				if charAddedConn then
+					charAddedConn:Disconnect()
+					charAddedConn = nil
+				end
+				finishReset(player.Character)
+			end
+		end)
+	end
+
+	return spawnedChar
+end
+
+local function performNormalReset()
+	local char = player.Character
+	if not char then return end
+	local hum = char:FindFirstChildOfClass("Humanoid")
+	if not hum or hum.Health <= 0 then return end
+	resetLifeAuraState()
+	lastNormalResetClock = os.clock()
+	lastCharacterResetClock = os.clock()
+	pcall(function()
+		hum.Health = 0
+		char:BreakJoints()
+	end)
+end
+
+local startFollowing = nil
+local getNextAllTarget = nil
+
+-- Direct CFrame teleport onto active target (or orbit center)
+local function snapCharacterToActiveTarget(charModel)
+	if isVoidResetting then return false end
+	local hrp = charModel and charModel:FindFirstChild("HumanoidRootPart")
+	local hum = charModel and charModel:FindFirstChildOfClass("Humanoid")
+	if not hrp then return false end
+
+	if attackAllMode and (not attackTarget or attackTarget.Parent ~= Players) and getNextAllTarget then
+		local nextPlr = getNextAllTarget()
+		if nextPlr then
+			currentAllTarget = nextPlr
+			attackTarget = nextPlr
+		end
+	end
+
+	local activeTarget = nil
+	local isOrbit = false
+
+	if mode == "destroy" and destroyTarget and destroyTarget.Parent == Players then
+		activeTarget = destroyTarget
+		isOrbit = true
+	elseif mode == "attack" and attackTarget and attackTarget.Parent == Players then
+		activeTarget = attackTarget
+		isOrbit = false
+	end
+
+	if not activeTarget then return false end
+	local tHRP = getHRP(activeTarget)
+	if not tHRP then return false end
+
+	if hum then
+		if savedAutoRotate == nil then
+			savedAutoRotate = hum.AutoRotate
+		end
+		hum.PlatformStand = false
+		hum.AutoRotate = false
+	end
+
+	hrp.AssemblyLinearVelocity = Vector3.zero
+	hrp.AssemblyAngularVelocity = Vector3.zero
+
+	local centerPos = getPredictedPosition(tHRP)
+		if isOrbit then
+		local orbitCenter = centerPos + Vector3.new(0, protectCfg.style == "protect" and PROTECT_HEIGHT or FLOAT_HEIGHT, 0)
+		if protectCfg.style == "protect" then
+			local startPos = orbitCenter + protectCfg.offset(orbitPhase, math.max(protectCfg.radius, 1))
+			hrp.CFrame = CFrame.lookAt(startPos, startPos + (startPos - orbitCenter))
+		else
+			local radius = math.max(DESTROY_RADIUS, 1)
+			local startPos = orbitCenter + evalAtomOffset(orbitPhase, radius)
+			hrp.CFrame = CFrame.lookAt(startPos, orbitCenter)
+		end
+		updateOrbitSpectate(activeTarget)
+	else
+		local hoverPos = centerPos + Vector3.new(0, FLOAT_HEIGHT, 2.5)
+		hrp.CFrame = CFrame.lookAt(hoverPos, centerPos)
+	end
+
+	tryTriggerProximityAuraOnce(activeTarget)
+
+	return true
+end
+
+player.CharacterAdded:Connect(function(newChar)
+	resetLifeAuraState()
+	lastCharacterResetClock = os.clock()
+	lastNormalResetClock = os.clock()
+	sweepLoadingScreens()
+
+	local hrp = newChar:WaitForChild("HumanoidRootPart", 6)
+	newChar:WaitForChild("Humanoid", 6)
+
+	equipWeapon(0.25)
+
+	if isVoidResetting then return end
+
+	if hrp and (mode == "destroy" or mode == "attack") then
+		if not isVoidResetting and snapCharacterToActiveTarget(newChar) then
+			if startFollowing then
+				startFollowing()
+			end
+		end
+	end
+end)
+
+--========================================================--
+-- TARGET DEATH / RESET WATCHER -> AUTO VOID RESET
+--========================================================--
+
+local function clearTargetWatchers()
+	for _, conn in ipairs(targetWatchConnections) do
+		pcall(function()
+			conn:Disconnect()
+		end)
+	end
+	table.clear(targetWatchConnections)
+end
+
+local function triggerVoidResetForTargetEvent(targetPlr)
+	if not targetPlr or isVoidResetting then return end
+	if mode ~= "attack" and mode ~= "destroy" then return end
+	local active = (mode == "destroy") and destroyTarget or attackTarget
+	if active ~= targetPlr then return end
+
+	if (os.clock() - targetResetCooldownClock) < 3.0 then return end
+	targetResetCooldownClock = os.clock()
+
+	-- In Attack All mode, rotate to the next healthy target instead of void resetting
+	if attackAllMode and mode == "attack" and getNextAllTarget then
+		local nextPlr = getNextAllTarget()
+		if nextPlr and nextPlr ~= targetPlr then
+			currentAllTarget = nextPlr
+			attackTarget = nextPlr
+			snapCharacterToActiveTarget(player.Character)
+			return
+		end
+	end
+
+	task.spawn(function()
+		local newChar = performVoidReset(true)
+		if newChar and targetPlr.Parent == Players and not isVoidResetting then
+			snapCharacterToActiveTarget(newChar)
+			if startFollowing then
+				startFollowing()
+			end
+		end
+	end)
+end
+
+local function attachTargetDeathWatcher(targetPlr)
+	clearTargetWatchers()
+	if not targetPlr then return end
+
+	local function bindCharacter(charObj)
+		if not charObj then return end
+		local hum = charObj:FindFirstChildOfClass("Humanoid") or charObj:WaitForChild("Humanoid", 5)
+		if hum then
+			local diedConn = hum.Died:Connect(function()
+				triggerVoidResetForTargetEvent(targetPlr)
+			end)
+			table.insert(targetWatchConnections, diedConn)
+
+			local hpConn = hum.HealthChanged:Connect(function(hp)
+				if hp <= 0 then
+					triggerVoidResetForTargetEvent(targetPlr)
+				end
+			end)
+			table.insert(targetWatchConnections, hpConn)
+		end
+	end
+
+	if targetPlr.Character then
+		task.spawn(bindCharacter, targetPlr.Character)
+	end
+
+	local addedConn = targetPlr.CharacterAdded:Connect(function(newChar)
+		bindCharacter(newChar)
+		triggerVoidResetForTargetEvent(targetPlr)
+	end)
+	table.insert(targetWatchConnections, addedConn)
+
+	local removingConn = targetPlr.CharacterRemoving:Connect(function()
+		triggerVoidResetForTargetEvent(targetPlr)
+	end)
+	table.insert(targetWatchConnections, removingConn)
+end
+
+--========================================================--
+-- VOID AUTO RESET & NORMAL AUTO RESET WATCHERS
+--========================================================--
+
+local function startAutoResetWatcher()
+	autoResetToken = autoResetToken + 1
+	local myToken = autoResetToken
+
+	task.spawn(function()
+		while AUTO_RESET_ENABLED and myToken == autoResetToken do
+			task.wait(0.25)
+			if not AUTO_RESET_ENABLED or myToken ~= autoResetToken then
+				break
+			end
+
+			local cooldown = math.clamp(AUTO_RESET_COOLDOWN, 2, 120)
+			if not isVoidResetting and (os.clock() - lastCharacterResetClock) >= cooldown then
+				local char = player.Character
+				local hum = char and char:FindFirstChildOfClass("Humanoid")
+				if hum and hum.Health > 0 then
+					lastCharacterResetClock = os.clock()
+					local newChar = performVoidReset(true)
+					if newChar and not isVoidResetting and (mode == "destroy" or mode == "attack") then
+						snapCharacterToActiveTarget(newChar)
+						if startFollowing then
+							startFollowing()
+						end
+					end
+				end
+			end
+		end
+	end)
+end
+
+local function setAutoResetEnabled(enabled)
+	AUTO_RESET_ENABLED = enabled and true or false
+	if AUTO_RESET_ENABLED then
+		lastCharacterResetClock = os.clock()
+	end
+	saveConfig()
+	if AUTO_RESET_ENABLED then
+		startAutoResetWatcher()
+	else
+		autoResetToken = autoResetToken + 1
+	end
+end
+
+local function startNormalAutoResetWatcher()
+	normalResetToken = normalResetToken + 1
+	local myToken = normalResetToken
+
+	task.spawn(function()
+		while NORMAL_AUTO_RESET_ENABLED and myToken == normalResetToken do
+			task.wait(0.25)
+			if not NORMAL_AUTO_RESET_ENABLED or myToken ~= normalResetToken then
+				break
+			end
+
+			local cooldown = math.clamp(AUTO_RESET_COOLDOWN, 2, 120)
+			if (os.clock() - lastNormalResetClock) >= cooldown then
+				local char = player.Character
+				local hum = char and char:FindFirstChildOfClass("Humanoid")
+				if hum and hum.Health > 0 then
+					lastNormalResetClock = os.clock()
+					performNormalReset()
+				end
+			end
+		end
+	end)
+end
+
+local function setNormalAutoResetEnabled(enabled)
+	NORMAL_AUTO_RESET_ENABLED = enabled and true or false
+	if NORMAL_AUTO_RESET_ENABLED then
+		lastNormalResetClock = os.clock()
+	end
+	saveConfig()
+	if NORMAL_AUTO_RESET_ENABLED then
+		startNormalAutoResetWatcher()
+	else
+		normalResetToken = normalResetToken + 1
+	end
+end
+
+--========================================================--
+-- IMMUNE & METATABLE HOOKS
+--========================================================--
+
+local function isPlayerImmune(targetPlayer)
+	if not targetPlayer then return false end
+	if typeof(targetPlayer) == "Instance" and targetPlayer:IsA("Player") then
+		if immunePlayers[targetPlayer] == true then return true end
+		if permanentImmuneNames[targetPlayer.Name:lower()] or permanentImmuneNames[tostring(targetPlayer.UserId)] then
+			return true
+		end
+	elseif type(targetPlayer) == "string" then
+		local key = targetPlayer:lower()
+		if permanentImmuneNames[key] then return true end
+		for p, safe in pairs(immunePlayers) do
+			if safe and (p.Name:lower() == key or p.DisplayName:lower() == key) then
+				return true
+			end
+		end
+	end
+	return false
+end
+
+local function setPlayerImmune(targetPlayer, state)
+	if typeof(targetPlayer) == "Instance" and targetPlayer:IsA("Player") then
+		local nameKey = targetPlayer.Name:lower()
+		local idKey = tostring(targetPlayer.UserId)
+		if state then
+			immunePlayers[targetPlayer] = true
+			permanentImmuneNames[nameKey] = true
+			permanentImmuneNames[idKey] = true
+		else
+			immunePlayers[targetPlayer] = nil
+			permanentImmuneNames[nameKey] = nil
+			permanentImmuneNames[idKey] = nil
+		end
+		savePermanentSafe()
+	elseif type(targetPlayer) == "string" then
+		local key = targetPlayer:lower()
+		if state then
+			permanentImmuneNames[key] = true
+			for _, p in ipairs(Players:GetPlayers()) do
+				if p.Name:lower() == key or p.DisplayName:lower() == key or tostring(p.UserId) == key then
+					immunePlayers[p] = true
+					permanentImmuneNames[p.Name:lower()] = true
+					permanentImmuneNames[tostring(p.UserId)] = true
+				end
+			end
+		else
+			permanentImmuneNames[key] = nil
+			for p, _ in pairs(immunePlayers) do
+				if p.Name:lower() == key or p.DisplayName:lower() == key or tostring(p.UserId) == key then
+					immunePlayers[p] = nil
+					permanentImmuneNames[p.Name:lower()] = nil
+					permanentImmuneNames[tostring(p.UserId)] = nil
+				end
+			end
+		end
+		savePermanentSafe()
+	end
+
+	if refreshImmuneUI then
+		refreshImmuneUI()
+	end
+end
+
+local function togglePlayerImmune(targetPlayer)
+	setPlayerImmune(targetPlayer, not isPlayerImmune(targetPlayer))
+end
+
+local function isProtected(targetPlayer)
+	if not targetPlayer then return false end
+	if type(targetPlayer) == "string" then
+		return isPlayerImmune(targetPlayer)
+	elseif typeof(targetPlayer) == "Instance" then
+		if targetPlayer:IsA("Player") then
+			return isPlayerImmune(targetPlayer)
+		elseif targetPlayer:IsA("Model") then
+			local p = Players:GetPlayerFromCharacter(targetPlayer)
+			if p then
+				return isPlayerImmune(p)
+			end
+		end
+	end
+	return false
+end
+
+pcall(function()
+	local gmt = getrawmetatable(game)
+	local oldNamecall = gmt.__namecall
+	setreadonly(gmt, false)
+
+	gmt.__namecall = newcclosure(function(self, ...)
+		local args = {...}
+		local method = getnamecallmethod()
+
+		if method == "FireServer" or method == "InvokeServer" then
+			for p, isSafe in pairs(immunePlayers) do
+				if isSafe and p and p.Character then
+					for _, arg in pairs(args) do
+						if arg == p or arg == p.Character or (type(arg) == "table" and rawget(arg, "Instance") == p) then
+							return nil
+						end
+					end
+				end
+			end
+		end
+
+		return oldNamecall(self, ...)
+	end)
+
+	setreadonly(gmt, true)
+end)
+
+--========================================================--
+-- ATTACK ALL TARGET CYCLING (AUTO-SWITCH AT <= 5 HP)
+--========================================================--
+
+local function getAllValidTargets()
+	local list = {}
+	for _, plr in ipairs(Players:GetPlayers()) do
+		if plr ~= player and not isProtected(plr) then
+			table.insert(list, plr)
+		end
+	end
+	table.sort(list, function(a, b)
+		return a.Name < b.Name
+	end)
+	return list
+end
+
+getNextAllTarget = function()
+	local allTargets = getAllValidTargets()
+	local total = #allTargets
+	if total == 0 then
+		firstAllTarget = nil
+		return nil
+	end
+
+	if not firstAllTarget or firstAllTarget.Parent ~= Players or isProtected(firstAllTarget) then
+		firstAllTarget = allTargets[1]
+	end
+
+	local currentIndex = 0
+	for i, p in ipairs(allTargets) do
+		if p == currentAllTarget then
+			currentIndex = i
+			break
+		end
+	end
+
+	for offset = 1, total do
+		local idx = ((currentIndex + offset - 1) % total) + 1
+		local plr = allTargets[idx]
+		local char = plr.Character
+		local hum = char and char:FindFirstChildOfClass("Humanoid")
+		if hum and hum.Health > ATTACK_ALL_SWITCH_HP then
+			return plr
+		end
+	end
+
+	for offset = 1, total do
+		local idx = ((currentIndex + offset - 1) % total) + 1
+		local plr = allTargets[idx]
+		local hum = plr.Character and plr.Character:FindFirstChildOfClass("Humanoid")
+		if hum and hum.Health > 0 then
+			return plr
+		end
+	end
+
+	return firstAllTarget
+end
+
+--========================================================--
+-- UNIFIED COMBO ENGINE (SHARED BY ATTACK & ATOM ORBIT)
+--========================================================--
+
+local function fireCombatAction(actionName)
+	local remote = ReplicatedStorage:FindFirstChild("CombatRemote")
+	if not remote then return end
+	if NCD_ENABLED then
+		remote:FireServer(actionName, "NoCooldown")
+	else
+		remote:FireServer(actionName)
+	end
+end
+
+local function canExecuteActiveCombos()
+	if isVoidResetting or isEquippingWeapon then return false end
+	if mode ~= "attack" and mode ~= "destroy" then return false end
+	local activeTarget = getActiveCombatTarget()
+	if not activeTarget or not activeTarget.Character or not activeTarget.Character:FindFirstChild("HumanoidRootPart") then
+		return false
+	end
+	local myChar = player.Character
+	local myHum = myChar and myChar:FindFirstChildOfClass("Humanoid")
+	return myChar ~= nil and myHum ~= nil and myHum.Health > 0
+end
+
+local function executeSharedComboStep()
+	if not canExecuteActiveCombos() then return end
+
+	if DOUBLE_M1_M2_ENABLED then
+		pcall(function()
+			fireCombatAction("M1")
+			task.wait(0.015)
+			if not canExecuteActiveCombos() then return end
+			fireCombatAction("M1")
+			task.wait(0.02)
+			if not canExecuteActiveCombos() then return end
+			fireCombatAction("M2")
+			if BLOCK_ENABLED then
+				ReplicatedStorage.CombatRemote:FireServer("Block")
+			end
+		end)
+		task.wait(0.02)
+	else
+		pcall(function()
+			fireCombatAction("M1")
+			if BLOCK_ENABLED then
+				ReplicatedStorage.CombatRemote:FireServer("Block")
+			end
+		end)
+		task.wait()
+	end
+end
+
+task.spawn(function()
+	while true do
+		if UNLIMITED_M1_ENABLED and canExecuteActiveCombos() then
+			executeSharedComboStep()
+		else
+			task.wait(0.05)
+		end
+	end
+end)
+
+task.spawn(function()
+	while true do
+		task.wait(10)
+		pcall(function()
+			ReplicatedStorage.CombatRemote:FireServer("Grip")
+		end)
+	end
+end)
+
+--========================================================--
+-- PLAYER FIND, NOCLIP & NEAREST PLAYER SILENT AIM
+--========================================================--
+
+local function findPlayerByFuzzy(str)
+	if not str or str == "" then return nil end
+	str = str:lower()
+	for _, plr in ipairs(Players:GetPlayers()) do
+		if plr.DisplayName:lower():find(str) or plr.Name:lower():find(str) then
+			return plr
+		end
+	end
+	return nil
+end
+
+local function getNearestPlayer()
+	local myHRP = getHRP(player)
+	if not myHRP then return nil end
+
+	local closestPlr = nil
+	local closestDist = math.huge
+
+	for _, plr in ipairs(Players:GetPlayers()) do
+		if plr ~= player and not isProtected(plr) then
+			local tHRP = getHRP(plr)
+			if tHRP then
+				local dist = (myHRP.Position - tHRP.Position).Magnitude
+				if dist < closestDist then
+					closestDist = dist
+					closestPlr = plr
+				end
+			end
+		end
+	end
+	return closestPlr
+end
+
+RunService.Stepped:Connect(function()
+	if not NOCLIP_ENABLED or isVoidResetting then return end
+	local char = player.Character
+	if not char then return end
+	for _, part in ipairs(char:GetDescendants()) do
+		if part:IsA("BasePart") and part.CanCollide then
+			part.CanCollide = false
+		end
+	end
+end)
+
+--========================================================--
+-- HITBOX MANAGEMENT (MAX 50 + STYLED BLUE OUTLINES)
+--========================================================--
+
+local BLUE_OUTLINE_COLOR = Color3.fromRGB(30, 165, 255)
+local BLUE_ACCENT_COLOR = Color3.fromRGB(110, 205, 255)
+
+local function setHitboxOutline(hrp, enabled)
+	if not hrp then return end
+	local existing = hrp:FindFirstChild("CT_HitboxOutline")
+	local existingGlow = hrp:FindFirstChild("CT_HitboxHighlight")
+
+	if enabled then
+		if not existing or not existing:IsA("SelectionBox") then
+			if existing then existing:Destroy() end
+			local box = Instance.new("SelectionBox")
+			box.Name = "CT_HitboxOutline"
+			box.Adornee = hrp
+			box.Color3 = BLUE_OUTLINE_COLOR
+			box.LineThickness = 0.055
+			box.SurfaceTransparency = 0.9
+			box.SurfaceColor3 = BLUE_OUTLINE_COLOR
+			box.Parent = hrp
+		else
+			existing.Adornee = hrp
+			existing.Color3 = BLUE_OUTLINE_COLOR
+			existing.LineThickness = 0.055
+			existing.SurfaceTransparency = 0.9
+			existing.SurfaceColor3 = BLUE_OUTLINE_COLOR
+			existing.Visible = true
+		end
+
+		if not existingGlow or not existingGlow:IsA("Highlight") then
+			if existingGlow then existingGlow:Destroy() end
+			local hl = Instance.new("Highlight")
+			hl.Name = "CT_HitboxHighlight"
+			hl.Adornee = hrp
+			hl.FillColor = BLUE_OUTLINE_COLOR
+			hl.FillTransparency = 0.88
+			hl.OutlineColor = BLUE_ACCENT_COLOR
+			hl.OutlineTransparency = 0.15
+			hl.DepthMode = Enum.HighlightDepthMode.Occluded
+			hl.Parent = hrp
+		else
+			existingGlow.Adornee = hrp
+			existingGlow.Enabled = true
+		end
+	else
+		if existing then existing:Destroy() end
+		if existingGlow then existingGlow:Destroy() end
+	end
+end
+
+local function updateHitboxes()
+	HITBOX_SIZE = math.clamp(HITBOX_SIZE, 2, HITBOX_MAX_SIZE)
+	for _, plr in ipairs(Players:GetPlayers()) do
+		local char = plr.Character
+		local hrp = char and char:FindFirstChild("HumanoidRootPart")
+		if hrp then
+			if HITBOX_ENABLED and plr ~= player and not isProtected(plr) then
+				hrp.Size = Vector3.new(HITBOX_SIZE, HITBOX_SIZE, HITBOX_SIZE)
+				hrp.Transparency = 1
+				hrp.CanCollide = false
+				setHitboxOutline(hrp, true)
+			else
+				hrp.Size = Vector3.new(2, 2, 1)
+				setHitboxOutline(hrp, false)
+			end
+		end
+	end
+end
+
+--========================================================--
+-- VOID RESET & CFRAME TELEPORT ON TARGET
+--========================================================--
+
+local function resetAndTeleport(target, forceReset)
+	if not target then return end
+
+	local char = player.Character
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
+
+	if forceReset or (hum and hum.Health > 0) then
+		local newChar = performVoidReset(true)
+		if newChar and not isVoidResetting then
+			local newHRP = newChar:WaitForChild("HumanoidRootPart", 6)
+			if newHRP and not isVoidResetting then
+				snapCharacterToActiveTarget(newChar)
+			end
+		end
+	else
+		if not isVoidResetting then
+			snapCharacterToActiveTarget(player.Character)
+		end
+	end
+end
+
+--========================================================--
+-- CFRAME ATOM-SHAPE ORBIT (800 SPEED) + AIMBOT + SPECTATE
+--========================================================--
+
+local function destroyTargetPlayer(dt)
+	if isVoidResetting or not destroyTarget then return end
+	local char = player.Character
+	if not char then return end
+	local hrp = getHRP(player)
+	local tChar = destroyTarget.Character
+	if not hrp or not tChar or not tChar:FindFirstChild("HumanoidRootPart") then return end
+
+	updateOrbitSpectate(destroyTarget)
+	lockAutoRotateForAim()
+
+	local isProtect = protectCfg.style == "protect"
+	local tHRP = tChar.HumanoidRootPart
+	local centerPos = getPredictedPosition(tHRP) + Vector3.new(0, isProtect and PROTECT_HEIGHT or FLOAT_HEIGHT, 0)
+	local radius = math.max(isProtect and protectCfg.radius or DESTROY_RADIUS, 1)
+	local glideSpeed = math.clamp(isProtect and protectCfg.speed or DESTROY_SPEED, 1, MAX_SAFE_GLIDE_SPEED)
+	local stepFactor = math.clamp((isProtect and protectCfg.step or DESTROY_MOVE_STEP) / 65, 0.05, 4)
+	local safeDt = math.clamp(dt, 0.001, 0.05)
+
+	local angularRate = (glideSpeed / math.max(radius, 1)) * 1.35 * stepFactor
+	local dirSign = 1
+	if BOTH_DIR_ORBIT_ENABLED then
+		bothDirTimer = bothDirTimer + safeDt
+		if bothDirTimer >= BOTH_DIR_FLIP_INTERVAL then
+			bothDirTimer = 0
+			bothDirSign = -bothDirSign
+		end
+		dirSign = bothDirSign
+	end
+	orbitPhase = (orbitPhase + angularRate * safeDt * dirSign) % (math.pi * 600)
+
+	hrp.AssemblyLinearVelocity = Vector3.zero
+	hrp.AssemblyAngularVelocity = Vector3.zero
+
+	if isProtect then
+		local offset = protectCfg.offset(orbitPhase, radius)
+		local orbitPos = centerPos + offset
+		hrp.CFrame = CFrame.lookAt(orbitPos, orbitPos + offset) -- faces away from target
+	else
+		local orbitPos = centerPos + evalAtomOffset(orbitPhase, radius)
+		hrp.CFrame = CFrame.lookAt(orbitPos, centerPos)
+	end
+
+	tryTriggerProximityAuraOnce(destroyTarget)
+end
+
+--========================================================--
+-- NPC ATTACK
+--========================================================--
+
+local function getNPCs()
+	local npcs = {}
+	local keywords = {"rat", "cockroach", "roach", "lizard", "mouse", "bug"}
+	for _, obj in ipairs(workspace:GetDescendants()) do
+		if obj:IsA("Model") and obj:FindFirstChild("HumanoidRootPart") then
+			local nameLower = obj.Name:lower()
+			local matchFound = false
+			for _, kw in ipairs(keywords) do
+				if nameLower:find(kw) then
+					matchFound = true
+					break
+				end
+			end
+			if matchFound and not Players:GetPlayerFromCharacter(obj) then
+				table.insert(npcs, obj)
+			end
+		end
+	end
+	return npcs
+end
+
+local function startNpcAttack(targetPlr)
+	npcAttackTarget = targetPlr
+	npcAttackEnabled = true
+	if npcAttackConnection then
+		npcAttackConnection:Disconnect()
+		npcAttackConnection = nil
+	end
+
+	npcAttackConnection = RunService.Heartbeat:Connect(function()
+		if not npcAttackEnabled or not npcAttackTarget or not npcAttackTarget.Character then return end
+		local tHRP = npcAttackTarget.Character:FindFirstChild("HumanoidRootPart")
+		if not tHRP then return end
+
+		local npcs = getNPCs()
+		local angleStep = (math.pi * 2) / math.max(#npcs, 1)
+		for i, npc in ipairs(npcs) do
+			local hrp = npc:FindFirstChild("HumanoidRootPart")
+			if hrp then
+				local angle = i * angleStep
+				local radius = 3
+				local offset = Vector3.new(math.cos(angle) * radius, 0, math.sin(angle) * radius)
+				hrp.CFrame = CFrame.new(tHRP.Position + offset, tHRP.Position)
+			end
+		end
+	end)
+end
+
+local function stopNpcAttack()
+	npcAttackEnabled = false
+	npcAttackTarget = nil
+	if npcAttackConnection then
+		npcAttackConnection:Disconnect()
+		npcAttackConnection = nil
+	end
+end
+
+--========================================================--
+-- FOLLOW / COMBAT LOOP
+--========================================================--
+
+local function stopFollowing()
+	clearTargetWatchers()
+	if targetRemovingConnection then
+		targetRemovingConnection:Disconnect()
+		targetRemovingConnection = nil
+	end
+	if followConnection then
+		followConnection:Disconnect()
+		followConnection = nil
+	end
+	stopOrbitSpectate()
+	mode = "idle"
+	attackTarget = nil
+	destroyTarget = nil
+	followTarget = nil
+	attackAllMode = false
+	currentAllTarget = nil
+	firstAllTarget = nil
+	if setAttackAllToggleUI then
+		setAttackAllToggleUI(false)
+	end
+	restoreAutoRotate()
+end
+
+local lastHitboxUpdate = 0
+startFollowing = function()
+	if followConnection then followConnection:Disconnect() end
+	followConnection = RunService.Heartbeat:Connect(function(dt)
+		if panicMode or isVoidResetting then return end
+		local char = player.Character
+		if not char then return end
+		local hrp = getHRP(player)
+		if not hrp then return end
+
+				local nowClock = os.clock()
+		if nowClock - lastHitboxUpdate >= 0.2 then
+			lastHitboxUpdate = nowClock
+			updateHitboxes()
+		end
+
+		if SILENT_AIM_ENABLED and mode == "idle" then
+			local nearest = getNearestPlayer()
+			if nearest and nearest.Character and nearest.Character:FindFirstChild("HumanoidRootPart") then
+				lockAutoRotateForAim()
+				hrp.CFrame = CFrame.lookAt(hrp.Position, nearest.Character.HumanoidRootPart.Position)
+			end
+		end
+
+				if (mode == "destroy" and (not destroyTarget or destroyTarget.Parent ~= Players))
+			or (mode == "attack" and not attackAllMode and (not attackTarget or attackTarget.Parent ~= Players)) then
+			clearTargetWatchers()
+			mode = "idle"
+			destroyTarget = nil
+			attackTarget = nil
+		end
+		if mode == "destroy" and destroyTarget then
+			destroyTargetPlayer(dt)
+			return
+		end
+		if mode == "follow" then
+			if not followTarget or followTarget.Parent ~= Players then
+				mode = "idle"
+				followTarget = nil
+				return
+			end
+			local fChar = followTarget.Character
+			local fHRP = fChar and fChar:FindFirstChild("HumanoidRootPart")
+			if fHRP then
+				lockAutoRotateForAim()
+				local sidePos = getPredictedPosition(fHRP)
+	+ fHRP.CFrame.RightVector * FOLLOW_SIDE_DISTANCE
+	+ fHRP.CFrame.LookVector * FOLLOW_FORWARD
+	+ Vector3.new(0, FOLLOW_HEIGHT, 0)
+				hrp.AssemblyLinearVelocity = Vector3.zero
+				hrp.AssemblyAngularVelocity = Vector3.zero
+				hrp.CFrame = CFrame.lookAt(sidePos, sidePos + fHRP.CFrame.LookVector)
+			end
+			return
+		end
+
+		-- Attack All: auto-switch when target leaves, becomes immune, or HP <= 5
+		if attackAllMode and mode == "attack" then
+			local needSwitch = false
+			if not currentAllTarget or currentAllTarget.Parent ~= Players or isProtected(currentAllTarget) then
+				needSwitch = true
+			else
+				local tChar = currentAllTarget.Character
+				local tHum = tChar and tChar:FindFirstChildOfClass("Humanoid")
+				local tHRP = tChar and tChar:FindFirstChild("HumanoidRootPart")
+				if not tChar or not tHRP or not tHum or tHum.Health <= ATTACK_ALL_SWITCH_HP then
+					needSwitch = true
+				end
+			end
+
+			if needSwitch then
+				local nextOne = getNextAllTarget()
+				if nextOne then
+					currentAllTarget = nextOne
+					attackTarget = nextOne
+				else
+					attackTarget = nil
+				end
+			end
+		end
+
+		if mode == "attack" and attackTarget then
+			local tChar = attackTarget.Character
+			if tChar and tChar:FindFirstChild("HumanoidRootPart") then
+				lockAutoRotateForAim()
+				local tHRP = tChar.HumanoidRootPart
+				local predictedPos = getPredictedPosition(tHRP)
+				local hoverPos = predictedPos + Vector3.new(0, FLOAT_HEIGHT, 2.5)
+
+				hrp.AssemblyLinearVelocity = Vector3.zero
+				hrp.AssemblyAngularVelocity = Vector3.zero
+				hrp.CFrame = CFrame.lookAt(hoverPos, predictedPos)
+
+				tryTriggerProximityAuraOnce(attackTarget)
+			end
+			return
+		end
+
+		if mode == "idle" then
+			stopOrbitSpectate()
+			if not SILENT_AIM_ENABLED then
+				restoreAutoRotate()
+			end
+		end
+	end)
+end
+
+task.spawn(function()
+	while true do
+		task.wait(1)
+		if isVoidResetting and (os.clock() - voidResetStartClock) > 4 then
+			isVoidResetting = false
+			isEquippingWeapon = false
+			resetLifeAuraState()
+		end
+		if mode ~= "idle" and (not followConnection or not followConnection.Connected) then
+			startFollowing()
+		end
+	end
+end)
+
+--========================================================--
+-- COMMAND PROCESSOR
+--========================================================--
+
+local function runCommand(cmd)
+	local t = cmd.type
+		if hunt.enabled and not cmd.fromHunt and (t == "idle" or t == "stop" or t == "attack" or t == "attackall"
+		or t == "stopattackall" or t == "hate" or t == "follow") then
+		hunt.stop()
+	end
+	if cmd.type == "idle" then
+		clearTargetWatchers()
+		if targetRemovingConnection then
+			targetRemovingConnection:Disconnect()
+			targetRemovingConnection = nil
+		end
+		attackResetToken = attackResetToken + 1
+		stopOrbitSpectate()
+		mode = "idle"
+		attackTarget = nil
+		destroyTarget = nil
+		followTarget = nil
+		attackAllMode = false
+		currentAllTarget = nil
+		firstAllTarget = nil
+		if setAttackAllToggleUI then
+			setAttackAllToggleUI(false)
+		end
+		restoreAutoRotate()
+		startFollowing()
+
+	elseif cmd.type == "attackall" then
+		clearTargetWatchers()
+		if targetRemovingConnection then
+			targetRemovingConnection:Disconnect()
+			targetRemovingConnection = nil
+		end
+		stopOrbitSpectate()
+		destroyTarget = nil
+		attackAllMode = true
+		firstAllTarget = nil
+		currentAllTarget = nil
+		mode = "attack"
+		if setAttackAllToggleUI then
+			setAttackAllToggleUI(true)
+		end
+
+		local first = getNextAllTarget()
+		if first then
+			currentAllTarget = first
+			attackTarget = first
+			snapCharacterToActiveTarget(player.Character)
+		else
+			attackTarget = nil
+		end
+		startFollowing()
+
+	elseif cmd.type == "stopattackall" then
+		attackAllMode = false
+		currentAllTarget = nil
+		firstAllTarget = nil
+		attackTarget = nil
+		mode = "idle"
+		if setAttackAllToggleUI then
+			setAttackAllToggleUI(false)
+		end
+		restoreAutoRotate()
+		startFollowing()
+
+	elseif cmd.type == "attack" and cmd.target then
+		attackAllMode = false
+		currentAllTarget = nil
+		firstAllTarget = nil
+		if setAttackAllToggleUI then
+			setAttackAllToggleUI(false)
+		end
+
+		local previousTarget = attackTarget
+		local targetChanged = (previousTarget ~= nil and previousTarget ~= cmd.target)
+		stopOrbitSpectate()
+		mode = "attack"
+		attackTarget = cmd.target
+		destroyTarget = nil
+		local target = cmd.target
+
+		attachTargetDeathWatcher(target)
+
+		if targetRemovingConnection then
+			targetRemovingConnection:Disconnect()
+			targetRemovingConnection = nil
+		end
+
+		targetRemovingConnection = target.CharacterRemoving:Connect(function()
+			if mode == "attack" and attackTarget == target and not attackAllMode then
+				triggerVoidResetForTargetEvent(target)
+			end
+		end)
+
+		attackResetToken = attackResetToken + 1
+		local myToken = attackResetToken
+
+		task.spawn(function()
+			resetAndTeleport(target, targetChanged)
+			if myToken == attackResetToken and mode == "attack" and attackTarget == target and not isVoidResetting then
+				startFollowing()
+			end
+		end)
+
+		task.spawn(function()
+			while myToken == attackResetToken and mode == "attack" and attackTarget == target and not attackAllMode do
+				task.wait(10)
+
+				if myToken ~= attackResetToken or mode ~= "attack" or attackTarget ~= target or attackAllMode then
+					break
+				end
+
+				if target.Parent == Players then
+					local tChar = target.Character
+					local hum = tChar and tChar:FindFirstChildOfClass("Humanoid")
+					if not tChar or not tChar:FindFirstChild("HumanoidRootPart") or (hum and hum.Health <= 0) then
+						triggerVoidResetForTargetEvent(target)
+					end
+				else
+					break
+				end
+			end
+		end)
+
+	elseif cmd.type == "hate" and cmd.target then
+		attackAllMode = false
+		currentAllTarget = nil
+		firstAllTarget = nil
+		if setAttackAllToggleUI then
+			setAttackAllToggleUI(false)
+		end
+
+		local previousTarget = destroyTarget
+		local targetChanged = (previousTarget ~= nil and previousTarget ~= cmd.target)
+		mode = "destroy"
+		mode = "destroy"
+		protectCfg.style = cmd.style or "atom"
+		destroyTarget = cmd.target
+		attackTarget = nil
+		orbitPhase = math.random() * math.pi * 2
+
+		attachTargetDeathWatcher(cmd.target)
+		updateOrbitSpectate(cmd.target)
+
+		attackResetToken = attackResetToken + 1
+		local myToken = attackResetToken
+
+		if targetChanged then
+			task.spawn(function()
+				resetAndTeleport(cmd.target, true)
+				if myToken == attackResetToken and mode == "destroy" and destroyTarget == cmd.target and not isVoidResetting then
+					startFollowing()
+				end
+			end)
+		else
+			snapCharacterToActiveTarget(player.Character)
+			startFollowing()
+		end
+
+	elseif cmd.type == "stop" then
+		stopFollowing()
+
+	elseif cmd.type == "follow" and cmd.target then
+		attackAllMode = false
+		currentAllTarget = nil
+		firstAllTarget = nil
+		if setAttackAllToggleUI then
+			setAttackAllToggleUI(false)
+		end
+		clearTargetWatchers()
+		if targetRemovingConnection then
+			targetRemovingConnection:Disconnect()
+			targetRemovingConnection = nil
+		end
+		attackResetToken = attackResetToken + 1
+		stopOrbitSpectate()
+		mode = "follow"
+		followTarget = cmd.target
+		attackTarget = nil
+		destroyTarget = nil
+		startFollowing()
+
+	elseif cmd.type == "height" then
+		FLOAT_HEIGHT = math.clamp(cmd.val, -50, 100)
+		saveConfig()
+
+	elseif cmd.type == "npcattack" and cmd.target then
+		startNpcAttack(cmd.target)
+
+	elseif cmd.type == "unnpcattack" then
+		stopNpcAttack()
+
+	elseif cmd.type == "block" then
+		BLOCK_ENABLED = cmd.val
+		saveConfig()
+
+	elseif cmd.type == "m1" then
+		UNLIMITED_M1_ENABLED = cmd.val
+		saveConfig()
+
+	elseif cmd.type == "double_m1_m2" then
+		DOUBLE_M1_M2_ENABLED = cmd.val
+		saveConfig()
+
+	elseif cmd.type == "ncd" then
+		NCD_ENABLED = cmd.val
+		saveConfig()
+
+	elseif cmd.type == "hitbox" then
+		HITBOX_ENABLED = cmd.val
+		updateHitboxes()
+		saveConfig()
+
+	elseif cmd.type == "hb_size" then
+		HITBOX_SIZE = math.clamp(cmd.val, 2, HITBOX_MAX_SIZE)
+		updateHitboxes()
+		saveConfig()
+
+	elseif cmd.type == "reset" then
+		if isVoidResetting then return end
+		task.spawn(function()
+			local newChar = performVoidReset(true)
+			if newChar and not isVoidResetting and (mode == "destroy" or mode == "attack") then
+				snapCharacterToActiveTarget(newChar)
+				if startFollowing then
+					startFollowing()
+				end
+			end
+		end)
+
+	elseif cmd.type == "fast" then
+		PREDICT_ENABLED = cmd.val
+		saveConfig()
+
+	elseif cmd.type == "noclip" then
+		NOCLIP_ENABLED = cmd.val
+		saveConfig()
+
+	elseif cmd.type == "silentaim" then
+		SILENT_AIM_ENABLED = cmd.val
+		saveConfig()
+	end
+end
+
+local huntFile = "CTSystem_Hunt.json"
+
+function hunt.save()
+	pcall(function()
+		if not writefile then return end
+		writefile(huntFile, HttpService:JSONEncode({
+			names = hunt.names, useCook = hunt.useCook, switchSecs = hunt.switchSecs,
+			waitSecs = hunt.waitSecs, hop = hunt.hop, resume = hunt.enabled,
+		}))
+	end)
+end
+
+function hunt.load()
+	pcall(function()
+		if isfile and readfile and isfile(huntFile) then
+			local d = HttpService:JSONDecode(readfile(huntFile))
+			if type(d.names) == "table" then hunt.names = d.names end
+			if type(d.useCook) == "boolean" then hunt.useCook = d.useCook end
+			if type(d.switchSecs) == "number" then hunt.switchSecs = d.switchSecs end
+			if type(d.waitSecs) == "number" then hunt.waitSecs = d.waitSecs end
+			if type(d.hop) == "boolean" then hunt.hop = d.hop end
+			hunt.resume = d.resume == true
+		end
+	end)
+end
+
+function hunt.serverHop()
+	local TS = game:GetService("TeleportService")
+	if hunt.reloadSource ~= "" and queue_on_teleport then
+		pcall(queue_on_teleport, hunt.reloadSource)
+	end
+	local ok, servers = pcall(function()
+		local raw = game:HttpGet("https://games.roblox.com/v1/games/" .. game.PlaceId .. "/servers/Public?sortOrder=Desc&limit=100")
+		return HttpService:JSONDecode(raw).data
+	end)
+	if ok and servers then
+		local list = {}
+		for _, s in ipairs(servers) do
+			if s.id ~= game.JobId and s.playing and s.maxPlayers and s.playing < s.maxPlayers - 1 then
+				table.insert(list, s.id)
+			end
+		end
+		if #list > 0 then
+			pcall(function() TS:TeleportToPlaceInstance(game.PlaceId, list[math.random(#list)], player) end)
+			return
+		end
+	end
+	pcall(function() TS:Teleport(game.PlaceId, player) end)
+end
+
+function hunt.stop()
+	hunt.enabled = false
+	hunt.token = hunt.token + 1
+	hunt.save()
+	if hunt.setToggle then hunt.setToggle(false) end
+end
+
+function hunt.start()
+	if #hunt.names == 0 then
+		if hunt.setToggle then hunt.setToggle(false) end
+		return
+	end
+	hunt.enabled = true
+	hunt.token = hunt.token + 1
+	local token = hunt.token
+	hunt.save()
+
+	task.spawn(function()
+		local function active() return hunt.enabled and hunt.token == token end
+		local idx, missingSince = 0, nil
+
+		while active() do
+			local target = nil
+			for _ = 1, #hunt.names do
+				idx = (idx % #hunt.names) + 1
+				local plr = Players:FindFirstChild(hunt.names[idx])
+				if plr and plr:IsA("Player") and plr ~= player and not isProtected(plr) then
+					target = plr
+					break
+				end
+			end
+
+			if not target then
+				missingSince = missingSince or os.clock()
+				if mode ~= "idle" then runCommand({type = "idle", fromHunt = true}) end
+				if hunt.hop and (os.clock() - missingSince) >= hunt.waitSecs then
+					hunt.serverHop()
+					task.wait(15)
+					missingSince = os.clock()
+				else
+					task.wait(1)
+				end
+			else
+				missingSince = nil
+				local already = (hunt.useCook and mode == "destroy" and destroyTarget == target and protectCfg.style == "atom")
+					or (not hunt.useCook and mode == "attack" and attackTarget == target)
+				if not already then
+					runCommand({type = hunt.useCook and "hate" or "attack", target = target, style = "atom", fromHunt = true})
+				end
+				local t0 = os.clock()
+				while active() and target.Parent == Players and (os.clock() - t0) < hunt.switchSecs do
+					task.wait(0.25)
+				end
+			end
+		end
+	end)
+end
+
+hunt.load()
+	huntEnabled = true
+	huntToken = huntToken + 1
+	local token = huntToken
+
+	task.spawn(function()
+		local function active()
+			return huntEnabled and huntToken == token
+		end
+		local idx = 0
+
+		while active() do
+			local target = nil
+			for _ = 1, #huntNames do
+				idx = (idx % #huntNames) + 1
+				local plr = Players:FindFirstChild(huntNames[idx])
+				if plr and plr:IsA("Player") and plr ~= player and not isProtected(plr) then
+					target = plr
+					break
+				end
+			end
+
+			if not target then
+				if mode ~= "idle" then
+					runCommand({type = "idle", fromHunt = true})
+				end
+				task.wait(1)
+			else
+				local already = (HUNT_USE_COOK and mode == "destroy" and destroyTarget == target and protectCfg.style == "atom")
+					or (not HUNT_USE_COOK and mode == "attack" and attackTarget == target)
+				if not already then
+					runCommand({
+						type = HUNT_USE_COOK and "hate" or "attack",
+						target = target,
+						style = "atom",
+						fromHunt = true,
+					})
+				end
+				local t0 = os.clock()
+				while active() and target.Parent == Players and (os.clock() - t0) < HUNT_SWITCH_SECONDS do
+					task.wait(0.25)
+				end
+			end
+		end
+	end)
+end
+
+-- Apply persisted immune list to current & joining players
+for _, p in ipairs(Players:GetPlayers()) do
+	if permanentImmuneNames[p.Name:lower()] or permanentImmuneNames[tostring(p.UserId)] then
+		immunePlayers[p] = true
+	end
+end
+Players.PlayerAdded:Connect(function(p)
+	if permanentImmuneNames[p.Name:lower()] or permanentImmuneNames[tostring(p.UserId)] then
+		immunePlayers[p] = true
+	end
+	if refreshImmuneUI then
+		refreshImmuneUI()
+	end
+end)
+Players.PlayerRemoving:Connect(function(p)
+	if permanentImmuneNames[p.Name:lower()] or permanentImmuneNames[tostring(p.UserId)] then
+		permanentImmuneNames[p.Name:lower()] = true
+		permanentImmuneNames[tostring(p.UserId)] = true
+		savePermanentSafe()
+	end
+	immunePlayers[p] = nil
+	if refreshImmuneUI then
+		refreshImmuneUI()
+	end
+end)
+
+--========================================================--
+-- AESTHETIC B&W STUDIO GUI (HIGH CONTRAST · CLEAN MOBILE)
+--========================================================--
+
+local THEME = {
+	VoidBg = Color3.fromRGB(8, 4, 4),
+	CardBg = Color3.fromRGB(20, 10, 10),
+	RowBg = Color3.fromRGB(28, 14, 14),
+	RowActive = Color3.fromRGB(52, 18, 18),
+	InputBg = Color3.fromRGB(14, 7, 7),
+	ButtonBg = Color3.fromRGB(34, 14, 14),
+	AccentWhite = Color3.fromRGB(235, 40, 40),
+	InkOnAccent = Color3.fromRGB(8, 4, 4),
+	TextPrimary = Color3.fromRGB(245, 230, 230),
+	TextSecondary = Color3.fromRGB(190, 130, 130),
+	TextMuted = Color3.fromRGB(130, 85, 85),
+	BorderSubtle = Color3.fromRGB(70, 24, 24),
+	BorderActive = Color3.fromRGB(200, 40, 40),
+}
+
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "ctScriptMenuGui"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.IgnoreGuiInset = true
+
+local parented = false
+pcall(function()
+	if syn and syn.protect_gui then
+		syn.protect_gui(ScreenGui)
+		ScreenGui.Parent = CoreGui
+		parented = true
+	elseif gethui then
+		ScreenGui.Parent = gethui()
+		parented = true
+	else
+		ScreenGui.Parent = CoreGui
+		parented = true
+	end
+end)
+if not parented then
+	ScreenGui.Parent = player:WaitForChild("PlayerGui")
+end
+
+-- Sculpted Floating Toggle Pill
+local Button = Instance.new("TextButton")
+Button.Name = "Jumbo"
+Button.Parent = ScreenGui
+Button.BackgroundColor3 = THEME.CardBg
+Button.Position = UDim2.new(0.02, 0, 0.35, 0)
+Button.Size = UDim2.new(0, 84, 0, 40)
+Button.Font = Enum.Font.GothamBold
+Button.Text = "SW · ED"
+Button.TextColor3 = THEME.TextPrimary
+Button.TextSize = 11
+Button.Active = true
+
+local ButtonCorner = Instance.new("UICorner")
+ButtonCorner.CornerRadius = UDim.new(0, 8)
+ButtonCorner.Parent = Button
+
+local ButtonStroke = Instance.new("UIStroke")
+ButtonStroke.Color = THEME.BorderSubtle
+ButtonStroke.Thickness = 1
+ButtonStroke.Parent = Button
+
+-- Main Studio Window Frame
+local Frame = Instance.new("Frame")
+Frame.Name = "Frame"
+Frame.Parent = ScreenGui
+Frame.BackgroundColor3 = THEME.VoidBg
+Frame.BackgroundTransparency = 0
+Frame.Position = UDim2.new(0.05, 0, 0.18, 0)
+Frame.Size = UDim2.new(0, 284, 0, 354)
+Frame.Active = true
+Frame.Visible = true
+local frameScale = Instance.new("UIScale")
+frameScale.Parent = Frame
+
+local function updateScale()
+	local cam = workspace.CurrentCamera
+	if not cam then return end
+	local vp = cam.ViewportSize
+	frameScale.Scale = math.clamp(math.min(vp.X / 320, vp.Y / 400, 1), 0.6, 1)
+end
+updateScale()
+if workspace.CurrentCamera then
+	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(updateScale)
+end
+
+local MainCorner = Instance.new("UICorner")
+MainCorner.CornerRadius = UDim.new(0, 11)
+MainCorner.Parent = Frame
+
+local FrameStroke = Instance.new("UIStroke")
+FrameStroke.Color = THEME.BorderSubtle
+FrameStroke.Thickness = 1
+FrameStroke.Parent = Frame
+
+-- Top Header Bar (Wordmark + Telemetry Pill)
+local Title = Instance.new("Frame")
+Title.Name = "Title"
+Title.Parent = Frame
+Title.BackgroundColor3 = THEME.CardBg
+Title.BorderSizePixel = 0
+Title.Size = UDim2.new(1, 0, 0, 40)
+
+local TitleCorner = Instance.new("UICorner")
+TitleCorner.CornerRadius = UDim.new(0, 11)
+TitleCorner.Parent = Title
+
+local TitleBottomMask = Instance.new("Frame")
+TitleBottomMask.Name = "BottomSquareMask"
+TitleBottomMask.Parent = Title
+TitleBottomMask.BackgroundColor3 = THEME.CardBg
+TitleBottomMask.BorderSizePixel = 0
+TitleBottomMask.Position = UDim2.new(0, 0, 1, -10)
+TitleBottomMask.Size = UDim2.new(1, 0, 0, 10)
+
+local TitleDivider = Instance.new("Frame")
+TitleDivider.Name = "Divider"
+TitleDivider.Parent = Title
+TitleDivider.BackgroundColor3 = THEME.BorderSubtle
+TitleDivider.BorderSizePixel = 0
+TitleDivider.Position = UDim2.new(0, 0, 1, -1)
+TitleDivider.Size = UDim2.new(1, 0, 0, 1)
+
+local TitleLabel = Instance.new("TextLabel")
+TitleLabel.Name = "TitleLabel"
+TitleLabel.Parent = Title
+TitleLabel.BackgroundTransparency = 1
+TitleLabel.Position = UDim2.new(0, 12, 0, 0)
+TitleLabel.Size = UDim2.new(0.42, -10, 1, 0)
+TitleLabel.Font = Enum.Font.GothamBold
+TitleLabel.Text = "Swatted"
+TitleLabel.TextColor3 = THEME.TextPrimary
+TitleLabel.TextSize = 13
+TitleLabel.TextXAlignment = Enum.TextXAlignment.Left
+
+local StatsPill = Instance.new("Frame")
+StatsPill.Name = "StatsPill"
+StatsPill.Parent = Title
+StatsPill.BackgroundColor3 = THEME.InputBg
+StatsPill.Position = UDim2.new(0.43, 0, 0.5, -10)
+StatsPill.Size = UDim2.new(0.57, -11, 0, 20)
+
+local StatsPillCorner = Instance.new("UICorner")
+StatsPillCorner.CornerRadius = UDim.new(0, 6)
+StatsPillCorner.Parent = StatsPill
+
+local StatsPillStroke = Instance.new("UIStroke")
+StatsPillStroke.Color = THEME.BorderSubtle
+StatsPillStroke.Thickness = 1
+StatsPillStroke.Parent = StatsPill
+
+local StatsLabel = Instance.new("TextLabel")
+StatsLabel.Name = "StatsLabel"
+StatsLabel.Parent = StatsPill
+StatsLabel.BackgroundTransparency = 1
+StatsLabel.Position = UDim2.new(0, 7, 0, 0)
+StatsLabel.Size = UDim2.new(1, -14, 1, 0)
+StatsLabel.Font = Enum.Font.GothamMedium
+StatsLabel.Text = "60 FPS · 0 MS"
+StatsLabel.TextColor3 = THEME.TextSecondary
+StatsLabel.TextSize = 10
+StatsLabel.TextXAlignment = Enum.TextXAlignment.Right
+
+task.spawn(function()
+	local lastTime = tick()
+	local frameCount = 0
+	RunService.RenderStepped:Connect(function()
+		frameCount = frameCount + 1
+		local currentTime = tick()
+		if currentTime - lastTime >= 1 then
+			local fps = math.floor(frameCount / (currentTime - lastTime))
+			local ping = 0
+			pcall(function()
+				ping = math.floor(Stats.Network.ServerStatsItem["Data Ping"]:GetValue())
+			end)
+			StatsLabel.Text = string.format("%d FPS · %d MS", fps, ping)
+			frameCount = 0
+			lastTime = currentTime
+		end
+	end)
+end)
+
+Button.MouseButton1Click:Connect(function()
+	Frame.Visible = not Frame.Visible
+end)
+local UserInputService = game:GetService("UserInputService")
+
+local function makeDraggable(handle, target)
+	local dragging, dragStart, startPos = false, nil, nil
+	handle.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.Touch
+			or input.UserInputType == Enum.UserInputType.MouseButton1 then
+			dragging = true
+			dragStart = input.Position
+			startPos = target.Position
+			input.Changed:Connect(function()
+				if input.UserInputState == Enum.UserInputState.End then
+					dragging = false
+				end
+			end)
+		end
+	end)
+	UserInputService.InputChanged:Connect(function(input)
+		if dragging and (input.UserInputType == Enum.UserInputType.Touch
+			or input.UserInputType == Enum.UserInputType.MouseMovement) then
+			local d = input.Position - dragStart
+			target.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + d.X,
+				startPos.Y.Scale, startPos.Y.Offset + d.Y)
+		end
+	end)
+end
+
+makeDraggable(Title, Frame)
+makeDraggable(Button, Button)
+
+-- Segmented Tab Bar
+local TabBar = Instance.new("Frame")
+TabBar.Name = "TabBar"
+TabBar.Parent = Frame
+TabBar.BackgroundColor3 = THEME.CardBg
+TabBar.Position = UDim2.new(0, 10, 0, 48)
+TabBar.Size = UDim2.new(1, -20, 0, 32)
+
+local TabBarCorner = Instance.new("UICorner")
+TabBarCorner.CornerRadius = UDim.new(0, 8)
+TabBarCorner.Parent = TabBar
+
+local TabBarStroke = Instance.new("UIStroke")
+TabBarStroke.Color = THEME.BorderSubtle
+TabBarStroke.Thickness = 1
+TabBarStroke.Parent = TabBar
+
+local TabBarPad = Instance.new("UIPadding")
+TabBarPad.PaddingLeft = UDim.new(0, 3)
+TabBarPad.PaddingRight = UDim.new(0, 3)
+TabBarPad.PaddingTop = UDim.new(0, 3)
+TabBarPad.PaddingBottom = UDim.new(0, 3)
+TabBarPad.Parent = TabBar
+
+local TabLayout = Instance.new("UIListLayout")
+TabLayout.Parent = TabBar
+TabLayout.FillDirection = Enum.FillDirection.Horizontal
+TabLayout.SortOrder = Enum.SortOrder.LayoutOrder
+TabLayout.Padding = UDim.new(0, 4)
+
+local tabPages = {}
+local tabButtons = {}
+
+local function createTabPage(tabName, index)
+	local tabBtn = Instance.new("TextButton")
+	tabBtn.Name = tabName .. "Tab"
+	tabBtn.LayoutOrder = index
+	tabBtn.Size = UDim2.new(0.2, -4, 1, 0)
+	tabBtn.BackgroundColor3 = THEME.CardBg
+	tabBtn.Font = Enum.Font.GothamBold
+	tabBtn.Text = tabName
+	tabBtn.TextColor3 = THEME.TextSecondary
+	tabBtn.TextSize = 10
+	tabBtn.Parent = TabBar
+
+	local tCorner = Instance.new("UICorner")
+	tCorner.CornerRadius = UDim.new(0, 6)
+	tCorner.Parent = tabBtn
+
+	local page = Instance.new("ScrollingFrame")
+	page.Name = tabName .. "Page"
+	page.Parent = Frame
+	page.BackgroundTransparency = 1
+	page.Position = UDim2.new(0, 10, 0, 88)
+	page.Size = UDim2.new(1, -20, 1, -96)
+	page.CanvasSize = UDim2.new(0, 0, 0, 0)
+	page.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	page.ScrollBarThickness = 3
+	page.ScrollBarImageColor3 = THEME.BorderActive
+	page.Visible = false
+
+	local pagePad = Instance.new("UIPadding")
+	pagePad.PaddingTop = UDim.new(0, 2)
+	pagePad.PaddingBottom = UDim.new(0, 8)
+	pagePad.PaddingRight = UDim.new(0, 4)
+	pagePad.Parent = page
+
+	local list = Instance.new("UIListLayout")
+	list.Parent = page
+	list.SortOrder = Enum.SortOrder.LayoutOrder
+	list.Padding = UDim.new(0, 7)
+
+	tabPages[tabName] = page
+	tabButtons[tabName] = tabBtn
+
+	tabBtn.MouseButton1Click:Connect(function()
+		for name, p in pairs(tabPages) do
+			p.Visible = (name == tabName)
+		end
+		for name, b in pairs(tabButtons) do
+			local active = (name == tabName)
+			b.BackgroundColor3 = active and THEME.AccentWhite or THEME.CardBg
+			b.TextColor3 = active and THEME.InkOnAccent or THEME.TextSecondary
+		end
+		if tabName == "Immune" and refreshImmuneUI then
+			refreshImmuneUI()
+		end
+	end)
+
+	return page
+end
+
+local function makeToggle(parent, labelText, defaultState, callback)
+	local btn = Instance.new("TextButton")
+	btn.Size = UDim2.new(1, 0, 0, 34)
+	btn.BackgroundColor3 = defaultState and THEME.RowActive or THEME.RowBg
+	btn.Font = Enum.Font.GothamMedium
+	btn.Text = ""
+	btn.TextColor3 = THEME.TextPrimary
+	btn.TextSize = 12
+	btn.Parent = parent
+
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, 7)
+	corner.Parent = btn
+
+	local stroke = Instance.new("UIStroke")
+	stroke.Color = defaultState and THEME.BorderActive or THEME.BorderSubtle
+	stroke.Thickness = 1
+	stroke.Parent = btn
+
+	local nameLbl = Instance.new("TextLabel")
+	nameLbl.BackgroundTransparency = 1
+	nameLbl.Position = UDim2.new(0, 11, 0, 0)
+	nameLbl.Size = UDim2.new(0.68, -11, 1, 0)
+	nameLbl.Font = Enum.Font.GothamMedium
+	nameLbl.Text = labelText
+	nameLbl.TextColor3 = THEME.TextPrimary
+	nameLbl.TextSize = 12
+	nameLbl.TextXAlignment = Enum.TextXAlignment.Left
+	nameLbl.Parent = btn
+
+	local badge = Instance.new("Frame")
+	badge.BackgroundColor3 = defaultState and THEME.AccentWhite or THEME.InputBg
+	badge.Position = UDim2.new(1, -48, 0.5, -9)
+	badge.Size = UDim2.new(0, 38, 0, 18)
+	badge.Parent = btn
+
+	local badgeCorner = Instance.new("UICorner")
+	badgeCorner.CornerRadius = UDim.new(1, 0)
+	badgeCorner.Parent = badge
+
+	local badgeStroke = Instance.new("UIStroke")
+	badgeStroke.Color = defaultState and THEME.AccentWhite or THEME.BorderSubtle
+	badgeStroke.Thickness = 1
+	badgeStroke.Parent = badge
+
+	local stateLbl = Instance.new("TextLabel")
+	stateLbl.BackgroundTransparency = 1
+	stateLbl.Size = UDim2.new(1, 0, 1, 0)
+	stateLbl.Font = Enum.Font.GothamBold
+	stateLbl.Text = defaultState and "ON" or "OFF"
+	stateLbl.TextColor3 = defaultState and THEME.InkOnAccent or THEME.TextMuted
+	stateLbl.TextSize = 10
+	stateLbl.Parent = badge
+
+	local state = defaultState
+	local function setVisualState(newState)
+		state = newState and true or false
+		btn.BackgroundColor3 = state and THEME.RowActive or THEME.RowBg
+		stroke.Color = state and THEME.BorderActive or THEME.BorderSubtle
+		badge.BackgroundColor3 = state and THEME.AccentWhite or THEME.InputBg
+		badgeStroke.Color = state and THEME.AccentWhite or THEME.BorderSubtle
+		stateLbl.Text = state and "ON" or "OFF"
+		stateLbl.TextColor3 = state and THEME.InkOnAccent or THEME.TextMuted
+	end
+
+	btn.MouseButton1Click:Connect(function()
+		setVisualState(not state)
+		callback(state)
+	end)
+
+	return setVisualState
+end
+
+local function makeSelectorToggle(parent, labelText, currentValue, callback)
+	local btn = Instance.new("TextButton")
+	btn.Size = UDim2.new(1, 0, 0, 34)
+	btn.BackgroundColor3 = THEME.RowActive
+	btn.Font = Enum.Font.GothamMedium
+	btn.Text = ""
+	btn.TextColor3 = THEME.TextPrimary
+	btn.TextSize = 12
+	btn.Parent = parent
+
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, 7)
+	corner.Parent = btn
+
+	local stroke = Instance.new("UIStroke")
+	stroke.Color = THEME.BorderActive
+	stroke.Thickness = 1
+	stroke.Parent = btn
+
+	local nameLbl = Instance.new("TextLabel")
+	nameLbl.BackgroundTransparency = 1
+	nameLbl.Position = UDim2.new(0, 11, 0, 0)
+	nameLbl.Size = UDim2.new(0.52, -11, 1, 0)
+	nameLbl.Font = Enum.Font.GothamMedium
+	nameLbl.Text = labelText
+	nameLbl.TextColor3 = THEME.TextPrimary
+	nameLbl.TextSize = 12
+	nameLbl.TextXAlignment = Enum.TextXAlignment.Left
+	nameLbl.Parent = btn
+
+	local pill = Instance.new("Frame")
+	pill.BackgroundColor3 = THEME.AccentWhite
+	pill.Position = UDim2.new(1, -86, 0.5, -9)
+	pill.Size = UDim2.new(0, 76, 0, 18)
+	pill.Parent = btn
+
+	local pillCorner = Instance.new("UICorner")
+	pillCorner.CornerRadius = UDim.new(1, 0)
+	pillCorner.Parent = pill
+
+	local valLbl = Instance.new("TextLabel")
+	valLbl.BackgroundTransparency = 1
+	valLbl.Size = UDim2.new(1, 0, 1, 0)
+	valLbl.Font = Enum.Font.GothamBold
+	valLbl.Text = currentValue
+	valLbl.TextColor3 = THEME.InkOnAccent
+	valLbl.TextSize = 10
+	valLbl.Parent = pill
+
+		local cur = currentValue
+	local function setVal(newVal)
+		if newVal == "Katana" or newVal == "ShortSword" then
+			cur = newVal
+		else
+			cur = "Knife"
+		end
+		valLbl.Text = cur
+	end
+
+	btn.MouseButton1Click:Connect(function()
+		local nextValue = cur == "Knife" and "ShortSword"
+			or cur == "ShortSword" and "Katana"
+			or "Knife"
+		setVal(nextValue)
+		callback(cur)
+	end)
+
+
+	return setVal
+end
+
+local function makeButton(parent, text, callback)
+	local btn = Instance.new("TextButton")
+	btn.Size = UDim2.new(1, 0, 0, 34)
+	btn.BackgroundColor3 = THEME.ButtonBg
+	btn.Font = Enum.Font.GothamBold
+	btn.Text = text
+	btn.TextColor3 = THEME.TextPrimary
+	btn.TextSize = 12
+	btn.Parent = parent
+
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, 7)
+	corner.Parent = btn
+
+	local stroke = Instance.new("UIStroke")
+	stroke.Color = THEME.BorderActive
+	stroke.Thickness = 1
+	stroke.Parent = btn
+
+	btn.MouseButton1Click:Connect(callback)
+end
+
+local function makeInput(parent, labelText, placeholder, defaultText, callback)
+	local row = Instance.new("Frame")
+	row.Size = UDim2.new(1, 0, 0, 34)
+	row.BackgroundColor3 = THEME.RowBg
+	row.Parent = parent
+
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, 7)
+	corner.Parent = row
+
+	local stroke = Instance.new("UIStroke")
+	stroke.Color = THEME.BorderSubtle
+	stroke.Thickness = 1
+	stroke.Parent = row
+
+	local lbl = Instance.new("TextLabel")
+	lbl.BackgroundTransparency = 1
+	lbl.Position = UDim2.new(0, 11, 0, 0)
+	lbl.Size = UDim2.new(0.45, -6, 1, 0)
+	lbl.Font = Enum.Font.GothamMedium
+	lbl.Text = labelText
+	lbl.TextColor3 = THEME.TextSecondary
+	lbl.TextSize = 11
+	lbl.TextXAlignment = Enum.TextXAlignment.Left
+	lbl.Parent = row
+
+	local box = Instance.new("TextBox")
+	box.BackgroundColor3 = THEME.InputBg
+	box.Position = UDim2.new(0.45, 0, 0, 5)
+	box.Size = UDim2.new(0.55, -8, 1, -10)
+	box.Font = Enum.Font.GothamMedium
+	box.PlaceholderText = placeholder
+	box.PlaceholderColor3 = THEME.TextMuted
+	box.Text = defaultText or ""
+	box.TextColor3 = THEME.TextPrimary
+	box.TextSize = 11
+	box.ClearTextOnFocus = false
+	box.Parent = row
+
+	local boxCorner = Instance.new("UICorner")
+	boxCorner.CornerRadius = UDim.new(0, 5)
+	boxCorner.Parent = box
+
+	local boxStroke = Instance.new("UIStroke")
+	boxStroke.Color = THEME.BorderSubtle
+	boxStroke.Thickness = 1
+	boxStroke.Parent = box
+
+	local boxPad = Instance.new("UIPadding")
+	boxPad.PaddingLeft = UDim.new(0, 7)
+	boxPad.PaddingRight = UDim.new(0, 7)
+	boxPad.Parent = box
+
+	box.FocusLost:Connect(function()
+	if box.Text ~= "" then
+		callback(box.Text)
+	end
+end)
+end
+
+-- Build 4 Tabs
+local combatTab = createTabPage("Combat", 1)
+local cookTab = createTabPage("Cook", 2)
+local protectTab = createTabPage("Protect", 3)
+local immuneTab = createTabPage("Immune", 4)
+local sysTab = createTabPage("System", 5)
+
+-- TAB 1: COMBAT
+makeInput(combatTab, "Attack Target", "Player name", "", function(name)
+	local found = findPlayerByFuzzy(name)
+	if found then
+		runCommand({type = "attack", target = found})
+	end
+end)
+
+setAttackAllToggleUI = makeToggle(combatTab, "Attack All (<=5 HP)", attackAllMode, function(val)
+	if val then
+		runCommand({type = "attackall"})
+	else
+		runCommand({type = "stopattackall"})
+	end
+end)
+
+makeToggle(combatTab, "Auto Aura (1x/Reset)", AUTO_AURA_ENABLED, function(val)
+	AUTO_AURA_ENABLED = val
+	saveConfig()
+	if val then
+		tryTriggerProximityAuraOnce()
+	end
+end)
+
+makeToggle(combatTab, "Auto Equip Weapon", AUTO_EQUIP_WEAPON, function(val)
+	AUTO_EQUIP_WEAPON = val
+	saveConfig()
+	if val then
+		equipWeapon(0, true)
+	end
+end)
+
+setWeaponTypeUI = makeSelectorToggle(combatTab, "Weapon", EQUIP_WEAPON_TYPE, function(selectedWeapon)
+	EQUIP_WEAPON_TYPE = selectedWeapon
+	saveConfig()
+	if AUTO_EQUIP_WEAPON then
+		equipWeapon(0, true)
+	end
+end)
+
+makeToggle(combatTab, "Unlimited M1", UNLIMITED_M1_ENABLED, function(val)
+	runCommand({type = "m1", val = val})
+end)
+
+makeToggle(combatTab, "Double M1 -> M2", DOUBLE_M1_M2_ENABLED, function(val)
+	runCommand({type = "double_m1_m2", val = val})
+end)
+
+makeToggle(combatTab, "M1 No Cooldown", NCD_ENABLED, function(val)
+	runCommand({type = "ncd", val = val})
+end)
+
+makeToggle(combatTab, "Auto Block", BLOCK_ENABLED, function(val)
+	runCommand({type = "block", val = val})
+end)
+
+makeToggle(combatTab, "Silent Aim", SILENT_AIM_ENABLED, function(val)
+	runCommand({type = "silentaim", val = val})
+end)
+
+makeToggle(combatTab, "Target Predict", PREDICT_ENABLED, function(val)
+	runCommand({type = "fast", val = val})
+end)
+
+makeToggle(combatTab, "Hitbox Expand", HITBOX_ENABLED, function(val)
+	runCommand({type = "hitbox", val = val})
+end)
+
+do
+	local lbl = Instance.new("TextLabel")
+	lbl.Size = UDim2.new(1, 0, 0, 34)
+	lbl.BackgroundColor3 = THEME.RowBg
+	lbl.Font = Enum.Font.GothamMedium
+	lbl.TextColor3 = THEME.TextSecondary
+	lbl.TextSize = 11
+	lbl.TextWrapped = true
+	lbl.TextXAlignment = Enum.TextXAlignment.Left
+	lbl.Parent = combatTab
+	local pad = Instance.new("UIPadding")
+	pad.PaddingLeft = UDim.new(0, 11)
+	pad.PaddingRight = UDim.new(0, 8)
+	pad.Parent = lbl
+	local c = Instance.new("UICorner")
+	c.CornerRadius = UDim.new(0, 7)
+	c.Parent = lbl
+
+	local function refresh()
+		lbl.Text = "Hunt list: " .. (#hunt.names > 0 and table.concat(hunt.names, ", ") or "empty")
+	end
+	refresh()
+
+	makeInput(combatTab, "Hunt Add Target", "Player name", "", function(name)
+		local found = findPlayerByFuzzy(name)
+		if found and found ~= player and not table.find(hunt.names, found.Name) then
+			table.insert(hunt.names, found.Name)
+			hunt.save()
+			refresh()
+		end
+	end)
+
+	makeInput(combatTab, "Switch Every (s)", "Default: 20", tostring(hunt.switchSecs), function(val)
+		local n = tonumber(val)
+		if n then hunt.switchSecs = math.clamp(n, 3, 600) hunt.save() end
+	end)
+
+	makeInput(combatTab, "Wait Before Hop (s)", "Default: 30", tostring(hunt.waitSecs), function(val)
+		local n = tonumber(val)
+		if n then hunt.waitSecs = math.clamp(n, 5, 600) hunt.save() end
+	end)
+
+	makeToggle(combatTab, "Hunt: Cook (off = Attack)", hunt.useCook, function(val)
+		hunt.useCook = val
+		hunt.save()
+	end)
+
+	makeToggle(combatTab, "Hop Server If Gone", hunt.hop, function(val)
+		hunt.hop = val
+		hunt.save()
+	end)
+
+	makeButton(combatTab, "Clear Hunt List", function()
+		hunt.stop()
+		table.clear(hunt.names)
+		hunt.save()
+		refresh()
+	end)
+
+	hunt.setToggle = makeToggle(combatTab, "Auto Hunt", false, function(val)
+		if val then hunt.start() else hunt.stop() end
+	end)
+
+	if hunt.resume and #hunt.names > 0 then
+		task.delay(4, function()
+			hunt.setToggle(true)
+			hunt.start()
+		end)
+	end
+end
+
+refreshHuntLabel = function()
+	huntLabel.Text = "Hunt list: " .. (#huntNames > 0 and table.concat(huntNames, ", ") or "empty")
+end
+refreshHuntLabel()
+
+makeInput(combatTab, "Hunt Add Target", "Player name", "", function(name)
+	local found = findPlayerByFuzzy(name)
+	if found and found ~= player and not table.find(huntNames, found.Name) then
+		table.insert(huntNames, found.Name)
+		refreshHuntLabel()
+	end
+end)
+
+makeInput(combatTab, "Hunt Switch (s)", "Default: 20", tostring(HUNT_SWITCH_SECONDS), function(val)
+	local num = tonumber(val)
+	if num then
+		HUNT_SWITCH_SECONDS = math.clamp(num, 3, 600)
+	end
+end)
+
+makeToggle(combatTab, "Hunt: Cook (off = Attack)", HUNT_USE_COOK, function(val)
+	HUNT_USE_COOK = val
+end)
+
+makeButton(combatTab, "Clear Hunt List", function()
+	stopHunt()
+	table.clear(huntNames)
+	refreshHuntLabel()
+end)
+
+setHuntToggleUI = makeToggle(combatTab, "Auto Hunt", false, function(val)
+	if val then
+		startHunt()
+	else
+		stopHunt()
+	end
+end)
+
+makeInput(combatTab, "Hitbox Size", "2 - 50", tostring(HITBOX_SIZE), function(val)
+	local num = tonumber(val)
+	if num then
+		runCommand({type = "hb_size", val = num})
+	end
+end)
+
+-- TAB 2: COOK (CFRAME ATOM ORBIT + AIMBOT + MM2 SPECTATE)
+makeInput(cookTab, "Atom Orbit Target", "Player name", "", function(name)
+	local found = findPlayerByFuzzy(name)
+	if found then
+		runCommand({type = "hate", target = found})
+	end
+end)
+
+makeInput(cookTab, "Atom Radius", "Default: 7", tostring(DESTROY_RADIUS), function(val)
+	local num = tonumber(val)
+	if num then
+		DESTROY_RADIUS = math.clamp(num, 1, 50)
+		saveConfig()
+	end
+end)
+
+makeInput(cookTab, "Atom Speed", "Default: 800", tostring(DESTROY_SPEED), function(val)
+	local num = tonumber(val)
+	if num then
+		DESTROY_SPEED = math.clamp(num, 1, MAX_SAFE_GLIDE_SPEED)
+		saveConfig()
+	end
+end)
+
+makeInput(cookTab, "Glide Step", "Default: 65", tostring(DESTROY_MOVE_STEP), function(val)
+	local num = tonumber(val)
+	if num then
+		DESTROY_MOVE_STEP = math.clamp(num, 1, 250)
+		saveConfig()
+	end
+end)
+
+makeToggle(cookTab, "Both Direction Orbit", BOTH_DIR_ORBIT_ENABLED, function(val)
+	BOTH_DIR_ORBIT_ENABLED = val
+	bothDirTimer = 0
+end)
+
+makeButton(cookTab, "Stop Orbit & Return to Idle", function()
+	runCommand({type = "idle"})
+end)
+
+-- TAB: PROTECT (HORIZONTAL ORBIT, FACES AWAY FROM TARGET)
+makeInput(protectTab, "Protect Target", "Player name", "", function(name)
+	local found = findPlayerByFuzzy(name)
+	if found then
+		runCommand({type = "hate", target = found, style = "protect"})
+	end
+end)
+
+makeInput(protectTab, "Protect Radius", "Default: 7", tostring(protectCfg.radius), function(val)
+	local num = tonumber(val)
+	if num then
+		protectCfg.radius = math.clamp(num, 1, 50)
+	end
+end)
+
+makeInput(protectTab, "Protect Speed", "Default: 800", tostring(protectCfg.speed), function(val)
+	local num = tonumber(val)
+	if num then
+		protectCfg.speed = math.clamp(num, 1, MAX_SAFE_GLIDE_SPEED)
+	end
+end)
+
+makeInput(protectTab, "Glide Step", "Default: 65", tostring(protectCfg.step), function(val)
+	local num = tonumber(val)
+	if num then
+		protectCfg.step = math.clamp(num, 1, 250)
+	end
+end)
+
+makeInput(protectTab, "Follow Target", "Player name", "", function(name)
+	local found = findPlayerByFuzzy(name)
+	if found and found ~= player then
+		runCommand({type = "follow", target = found})
+	end
+end)
+
+makeInput(protectTab, "Protect Height", "Default: 2", tostring(PROTECT_HEIGHT), function(val)
+	local num = tonumber(val)
+	if num then
+		PROTECT_HEIGHT = math.clamp(num, -50, 100)
+	end
+end)
+
+makeInput(protectTab, "Follow Distance", "Default: 3 (neg = left)", tostring(FOLLOW_SIDE_DISTANCE), function(val)
+	local num = tonumber(val)
+	if num then
+		FOLLOW_SIDE_DISTANCE = math.clamp(num, -50, 50)
+	end
+end)
+
+makeInput(protectTab, "Follow Height", "Default: 0", tostring(FOLLOW_HEIGHT), function(val)
+	local num = tonumber(val)
+	if num then
+		FOLLOW_HEIGHT = math.clamp(num, -50, 100)
+	end
+end)
+
+makeInput(protectTab, "Follow Front/Back", "+ front, - behind", tostring(FOLLOW_FORWARD), function(val)
+	local num = tonumber(val)
+	if num then
+		FOLLOW_FORWARD = math.clamp(num, -50, 50)
+	end
+end)
+
+makeButton(protectTab, "Stop Protect & Return to Idle", function()
+	runCommand({type = "idle"})
+end)
+
+-- TAB 3: IMMUNE (CLICKABLE SAVED LIST + NPC SWARM)
+local immuneHeader = Instance.new("TextLabel")
+immuneHeader.Name = "ImmuneHeader"
+immuneHeader.LayoutOrder = 1
+immuneHeader.Size = UDim2.new(1, 0, 0, 20)
+immuneHeader.BackgroundTransparency = 1
+immuneHeader.Font = Enum.Font.GothamMedium
+immuneHeader.Text = "Tap a player to toggle saved immune status"
+immuneHeader.TextColor3 = THEME.TextSecondary
+immuneHeader.TextSize = 11
+immuneHeader.TextXAlignment = Enum.TextXAlignment.Left
+immuneHeader.Parent = immuneTab
+
+local immuneListHolder = Instance.new("Frame")
+immuneListHolder.Name = "ImmuneListHolder"
+immuneListHolder.LayoutOrder = 2
+immuneListHolder.Size = UDim2.new(1, 0, 0, 0)
+immuneListHolder.AutomaticSize = Enum.AutomaticSize.Y
+immuneListHolder.BackgroundTransparency = 1
+immuneListHolder.Parent = immuneTab
+
+local immuneListLayout = Instance.new("UIListLayout")
+immuneListLayout.Parent = immuneListHolder
+immuneListLayout.SortOrder = Enum.SortOrder.LayoutOrder
+immuneListLayout.Padding = UDim.new(0, 6)
+
+local function createImmuneRow(labelText, isLit, onClick)
+	local rowBtn = Instance.new("TextButton")
+	rowBtn.Size = UDim2.new(1, 0, 0, 32)
+	rowBtn.BackgroundColor3 = isLit and THEME.AccentWhite or THEME.RowBg
+	rowBtn.Font = Enum.Font.GothamBold
+	rowBtn.Text = isLit and ("SAFE  ·  " .. labelText) or labelText
+	rowBtn.TextColor3 = isLit and THEME.InkOnAccent or THEME.TextPrimary
+	rowBtn.TextSize = 11
+	rowBtn.Parent = immuneListHolder
+
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, 7)
+	corner.Parent = rowBtn
+
+	local stroke = Instance.new("UIStroke")
+	stroke.Color = isLit and THEME.AccentWhite or THEME.BorderSubtle
+	stroke.Thickness = 1
+	stroke.Parent = rowBtn
+
+	rowBtn.MouseButton1Click:Connect(onClick)
+end
+
+refreshImmuneUI = function()
+	for _, child in ipairs(immuneListHolder:GetChildren()) do
+		if child:IsA("GuiObject") then
+			child:Destroy()
+		end
+	end
+
+	local seenKeys = {}
+
+	for _, plr in ipairs(Players:GetPlayers()) do
+		local key = plr.Name:lower()
+		seenKeys[key] = true
+		seenKeys[tostring(plr.UserId)] = true
+		local lit = isPlayerImmune(plr)
+		local displayLabel = (plr.DisplayName == plr.Name)
+			and plr.Name
+			or (plr.DisplayName .. " (@" .. plr.Name .. ")")
+
+		createImmuneRow(displayLabel, lit, function()
+			togglePlayerImmune(plr)
+		end)
+	end
+
+	for savedKey, isSaved in pairs(permanentImmuneNames) do
+		if isSaved and not seenKeys[savedKey] then
+			seenKeys[savedKey] = true
+			local isNumericId = tonumber(savedKey) ~= nil
+			local label = isNumericId and ("ID " .. savedKey .. " · Left") or (savedKey .. " · Left")
+
+			createImmuneRow(label, true, function()
+				setPlayerImmune(savedKey, false)
+			end)
+		end
+	end
+end
+
+refreshImmuneUI()
+
+local npcSpacer = Instance.new("Frame")
+npcSpacer.LayoutOrder = 3
+npcSpacer.Size = UDim2.new(1, 0, 0, 4)
+npcSpacer.BackgroundTransparency = 1
+npcSpacer.Parent = immuneTab
+
+makeInput(immuneTab, "NPC Swarm", "Target name", "", function(name)
+	local found = findPlayerByFuzzy(name)
+	if found then
+		runCommand({type = "npcattack", target = found})
+	end
+end)
+
+makeButton(immuneTab, "Stop NPC Swarm", function()
+	runCommand({type = "unnpcattack"})
+end)
+
+-- TAB 4: SYSTEM (PROFILE, HEIGHT, VOID AUTO RESET, NORMAL AUTO RESET, COOLDOWN, NOCLIP, IDLE, VOID RESET)
+local profileCard = Instance.new("Frame")
+profileCard.Name = "ProfileCard"
+profileCard.Size = UDim2.new(1, 0, 0, 58)
+profileCard.BackgroundColor3 = THEME.CardBg
+profileCard.Parent = sysTab
+
+local profileCorner = Instance.new("UICorner")
+profileCorner.CornerRadius = UDim.new(0, 8)
+profileCorner.Parent = profileCard
+
+local profileStroke = Instance.new("UIStroke")
+profileStroke.Color = THEME.BorderSubtle
+profileStroke.Thickness = 1
+profileStroke.Parent = profileCard
+
+local profileTitle = Instance.new("TextLabel")
+profileTitle.BackgroundTransparency = 1
+profileTitle.Position = UDim2.new(0, 11, 0, 8)
+profileTitle.Size = UDim2.new(1, -22, 0, 18)
+profileTitle.Font = Enum.Font.GothamBold
+profileTitle.Text = string.format("%s (@%s)", player.DisplayName, player.Name)
+profileTitle.TextColor3 = THEME.TextPrimary
+profileTitle.TextSize = 12
+profileTitle.TextXAlignment = Enum.TextXAlignment.Left
+profileTitle.TextTruncate = Enum.TextTruncate.AtEnd
+profileTitle.Parent = profileCard
+
+local profileSub = Instance.new("TextLabel")
+profileSub.BackgroundTransparency = 1
+profileSub.Position = UDim2.new(0, 11, 0, 28)
+profileSub.Size = UDim2.new(1, -22, 0, 18)
+profileSub.Font = Enum.Font.GothamMedium
+profileSub.Text = string.format("UID %d · Place %d", player.UserId, game.PlaceId)
+profileSub.TextColor3 = THEME.TextSecondary
+profileSub.TextSize = 10
+profileSub.TextXAlignment = Enum.TextXAlignment.Left
+profileSub.TextTruncate = Enum.TextTruncate.AtEnd
+profileSub.Parent = profileCard
+
+makeInput(sysTab, "Height Offset", "Default: 2", tostring(FLOAT_HEIGHT), function(val)
+	local num = tonumber(val)
+	if num then
+		runCommand({type = "height", val = num})
+	end
+end)
+
+makeToggle(sysTab, "Void Auto Reset", AUTO_RESET_ENABLED, function(val)
+	setAutoResetEnabled(val)
+end)
+
+makeToggle(sysTab, "Normal Auto Reset", NORMAL_AUTO_RESET_ENABLED, function(val)
+	setNormalAutoResetEnabled(val)
+end)
+
+makeInput(sysTab, "Reset Delay (s)", "2 - 120", tostring(AUTO_RESET_COOLDOWN), function(val)
+	local num = tonumber(val)
+	if num then
+		AUTO_RESET_COOLDOWN = math.clamp(num, 2, 120)
+		saveConfig()
+		if AUTO_RESET_ENABLED then
+			startAutoResetWatcher()
+		end
+		if NORMAL_AUTO_RESET_ENABLED then
+			startNormalAutoResetWatcher()
+		end
+	end
+end)
+
+makeToggle(sysTab, "No-Clip", NOCLIP_ENABLED, function(val)
+	runCommand({type = "noclip", val = val})
+end)
+
+makeButton(sysTab, "Clear Black Screen Now", function()
+	sweepLoadingScreens()
+end)
+
+makeButton(sysTab, "Save Profile & Settings", function()
+	saveConfig()
+end)
+
+makeButton(sysTab, "Stop All & Return to Idle", function()
+	runCommand({type = "idle"})
+end)
+
+makeButton(sysTab, "Void Reset Now", function()
+	runCommand({type = "reset"})
+end)
+
+-- Select Combat tab by default
+tabPages["Combat"].Visible = true
+tabButtons["Combat"].BackgroundColor3 = THEME.AccentWhite
+tabButtons["Combat"].TextColor3 = THEME.InkOnAccent
+
+sweepLoadingScreens()
+updateHitboxes()
+
+if AUTO_RESET_ENABLED then
+	startAutoResetWatcher()
+end
+
+if NORMAL_AUTO_RESET_ENABLED then
+	startNormalAutoResetWatcher()
+end
+
+if player.Character then
+	resetLifeAuraState()
+	equipWeapon(0)
+end
+
+startFollowing()
+
+--========================================================--
+-- CHAT CONTROL + WHITELIST (v3.3 FINAL)
+-- Owner always has control. One whitelisted controller max.
+--========================================================--
+do
+local TextChatService = game:GetService("TextChatService")
+local isLegacyChat = TextChatService.ChatVersion == Enum.ChatVersion.LegacyChatService
+
+local function SendMessage(message)
+	pcall(function()
+		message = tostring(message)
+		if not isLegacyChat then
+			TextChatService.TextChannels.RBXGeneral:SendAsync(message)
+		else
+			ReplicatedStorage.DefaultChatSystemChatEvents.SayMessageRequest:FireServer(message, "All")
+		end
+	end)
+end
+local function chat(msg) SendMessage(msg) end
+
+local whitelistController = nil
+local whitelistControllerName = nil
+local parentPlayer = nil
+
+local function isController(plr)
+	if not plr then return false end
+	if plr == player then return true end
+	if typeof(plr) ~= "Instance" or not plr:IsA("Player") then return false end
+	if whitelistController == plr then return true end
+	if whitelistControllerName and plr.Name:lower() == whitelistControllerName:lower() then return true end
+	return false
+end
+
+local refreshWhitelistUI = nil
+
+local function persistWhitelist()
+	pcall(function()
+		if not writefile then return end
+		local data = {}
+		if isfile and readfile and isfile(configFileName) then
+			local ok, decoded = pcall(function() return HttpService:JSONDecode(readfile(configFileName)) end)
+			if ok and type(decoded) == "table" then data = decoded end
+		end
+		data.whitelist = { name = whitelistControllerName }
+		writefile(configFileName, HttpService:JSONEncode(data))
+	end)
+end
+
+local function setController(plrOrName)
+	if plrOrName == nil then
+		whitelistController = nil
+		whitelistControllerName = nil
+	elseif typeof(plrOrName) == "Instance" and plrOrName:IsA("Player") then
+		whitelistController = plrOrName
+		whitelistControllerName = plrOrName.Name
+	elseif type(plrOrName) == "string" then
+		whitelistControllerName = plrOrName
+		whitelistController = findPlayerByFuzzy(plrOrName)
+	end
+	persistWhitelist()
+	if refreshWhitelistUI then refreshWhitelistUI() end
+end
+
+pcall(function()
+	if isfile and readfile and isfile(configFileName) then
+		local ok, data = pcall(function() return HttpService:JSONDecode(readfile(configFileName)) end)
+		if ok and type(data) == "table" and data.whitelist and type(data.whitelist.name) == "string" then
+			whitelistControllerName = data.whitelist.name
+			whitelistController = findPlayerByFuzzy(whitelistControllerName)
+		end
+	end
+end)
+
+task.spawn(function()
+	while true do
+		task.wait(0.1)
+		if mode == "idle" and parentPlayer and parentPlayer.Character and not isVoidResetting then
+			local myChar = player.Character
+			local myHRP = myChar and myChar:FindFirstChild("HumanoidRootPart")
+			local pHRP = parentPlayer.Character:FindFirstChild("HumanoidRootPart")
+			if myHRP and pHRP then
+				pcall(function()
+					local targetPos = pHRP.Position + Vector3.new(0, FLOAT_HEIGHT, 8)
+					myHRP.AssemblyLinearVelocity = Vector3.zero
+					myHRP.CFrame = CFrame.lookAt(targetPos, pHRP.Position)
+				end)
+			end
+		end
+	end
+end)
+
+local function parseOnOff(str)
+	if str == "on" or str == "true" or str == "1" then return true end
+	if str == "off" or str == "false" or str == "0" then return false end
+	return nil
+end
+
+local function onAiCommand(senderPlr, rawMsg)
+	if not isController(senderPlr) then return end
+	local m = tostring(rawMsg):lower():match("^%s*ai%s+(.+)$")
+	if not m then return end
+
+	local c = m:match("^control%s+(.+)$")
+	if c then
+		local found = findPlayerByFuzzy(c)
+		if found then parentPlayer = found; chat("[ai] control → " .. found.DisplayName)
+		else chat("[ai] not found: " .. c) end
+		return
+	end
+	local ck = m:match("^cook%s+(.+)$")
+	if ck then local f = findPlayerByFuzzy(ck); if f then runCommand({type="hate", target=f, style="atom"}) end; return end
+	local pt = m:match("^protect%s+(.+)$")
+	if pt then local f = findPlayerByFuzzy(pt); if f then runCommand({type="hate", target=f, style="protect"}) end; return end
+	local a = m:match("^attack%s+(.+)$")
+	if a then local f = findPlayerByFuzzy(a); if f then runCommand({type="attack", target=f}) end; return end
+	local im = m:match("^immune%s+(.+)$")
+	if im then local f = findPlayerByFuzzy(im); if f then togglePlayerImmune(f); chat("[ai] immune toggle: " .. f.DisplayName) end; return end
+	local h = m:match("^height%s+(-?%d+)$"); if h then runCommand({type="height", val=tonumber(h)}) return end
+	local hb = m:match("^hbsize%s+(%d+)$"); if hb then runCommand({type="hb_size", val=tonumber(hb)}) return end
+	local sp = m:match("^speed%s+(%d+)$"); if sp then DESTROY_SPEED = math.clamp(tonumber(sp),1,MAX_SAFE_GLIDE_SPEED); saveConfig(); return end
+	local rd = m:match("^radius%s+(%d+)$"); if rd then DESTROY_RADIUS = math.clamp(tonumber(rd),1,50); saveConfig(); return end
+	local bl = m:match("^block%s+(%a+)$"); if bl then local v=parseOnOff(bl); if v~=nil then runCommand({type="block", val=v}) end; return end
+	local hbOn = m:match("^hitbox%s+(%a+)$"); if hbOn then local v=parseOnOff(hbOn); if v~=nil then runCommand({type="hitbox", val=v}) end; return end
+	local m1 = m:match("^m1%s+(%a+)$"); if m1 then local v=parseOnOff(m1); if v~=nil then runCommand({type="m1", val=v}) end; return end
+	local dm = m:match("^doublem1%s+(%a+)$"); if dm then local v=parseOnOff(dm); if v~=nil then runCommand({type="double_m1_m2", val=v}) end; return end
+	local ncd = m:match("^ncd%s+(%a+)$"); if ncd then local v=parseOnOff(ncd); if v~=nil then runCommand({type="ncd", val=v}) end; return end
+	if m == "attackall" then runCommand({type="attackall"}) return end
+	if m == "stopattackall" then runCommand({type="stopattackall"}) return end
+	if m == "idle" then runCommand({type="idle"}) return end
+	if m == "stop" then runCommand({type="stop"}) return end
+	if m == "reset" then runCommand({type="reset"}) return end
+end
+
+local function hookChat(p)
+	if not p then return end
+	pcall(function()
+		p.Chatted:Connect(function(msg) pcall(onAiCommand, p, msg) end)
+	end)
+end
+for _, p in ipairs(Players:GetPlayers()) do hookChat(p) end
+Players.PlayerAdded:Connect(function(p)
+	hookChat(p)
+	if whitelistControllerName and p.Name:lower() == whitelistControllerName:lower() then
+		whitelistController = p
+		if refreshWhitelistUI then refreshWhitelistUI() end
+	end
+end)
+Players.PlayerRemoving:Connect(function(p)
+	if whitelistController == p then
+		whitelistController = nil
+		if refreshWhitelistUI then refreshWhitelistUI() end
+	end
+end)
+
+-- Whitelist UI in System tab
+local wlHeader = Instance.new("TextLabel")
+wlHeader.Size = UDim2.new(1, 0, 0, 18)
+wlHeader.BackgroundTransparency = 1
+wlHeader.Font = Enum.Font.GothamMedium
+wlHeader.Text = "Controller Whitelist (1/1)"
+wlHeader.TextColor3 = THEME.TextSecondary
+wlHeader.TextSize = 11
+wlHeader.TextXAlignment = Enum.TextXAlignment.Left
+wlHeader.Parent = sysTab
+
+local wlSlot = Instance.new("Frame")
+wlSlot.Size = UDim2.new(1, 0, 0, 34)
+wlSlot.BackgroundColor3 = THEME.RowBg
+wlSlot.Parent = sysTab
+local wlSlotCorner = Instance.new("UICorner")
+wlSlotCorner.CornerRadius = UDim.new(0, 7)
+wlSlotCorner.Parent = wlSlot
+local wlSlotStroke = Instance.new("UIStroke")
+wlSlotStroke.Color = THEME.BorderSubtle
+wlSlotStroke.Thickness = 1
+wlSlotStroke.Parent = wlSlot
+
+local wlSlotLabel = Instance.new("TextLabel")
+wlSlotLabel.BackgroundTransparency = 1
+wlSlotLabel.Position = UDim2.new(0, 11, 0, 0)
+wlSlotLabel.Size = UDim2.new(1, -80, 1, 0)
+wlSlotLabel.Font = Enum.Font.GothamMedium
+wlSlotLabel.Text = "Empty"
+wlSlotLabel.TextColor3 = THEME.TextMuted
+wlSlotLabel.TextSize = 11
+wlSlotLabel.TextXAlignment = Enum.TextXAlignment.Left
+wlSlotLabel.TextTruncate = Enum.TextTruncate.AtEnd
+wlSlotLabel.Parent = wlSlot
+
+local wlClearBtn = Instance.new("TextButton")
+wlClearBtn.Position = UDim2.new(1, -64, 0.5, -9)
+wlClearBtn.Size = UDim2.new(0, 54, 0, 18)
+wlClearBtn.BackgroundColor3 = THEME.InputBg
+wlClearBtn.Font = Enum.Font.GothamBold
+wlClearBtn.Text = "CLEAR"
+wlClearBtn.TextColor3 = THEME.TextMuted
+wlClearBtn.TextSize = 9
+wlClearBtn.Parent = wlSlot
+local wlClearCorner = Instance.new("UICorner")
+wlClearCorner.CornerRadius = UDim.new(1, 0)
+wlClearCorner.Parent = wlClearBtn
+
+makeInput(sysTab, "Set Controller", "Player name", "", function(val)
+	local found = findPlayerByFuzzy(val)
+	if found then
+		if found == player then chat("[ai] you are always a controller"); return end
+		setController(found)
+		chat("[ai] controller set → " .. found.DisplayName)
+	else
+		chat("[ai] player not found: " .. val)
+	end
+end)
+
+refreshWhitelistUI = function()
+	if whitelistController then
+		wlSlotLabel.Text = whitelistController.DisplayName .. " (@" .. whitelistController.Name .. ")"
+		wlSlotLabel.TextColor3 = THEME.TextPrimary
+		wlClearBtn.TextColor3 = THEME.TextPrimary
+	elseif whitelistControllerName then
+		wlSlotLabel.Text = whitelistControllerName .. " (offline)"
+		wlSlotLabel.TextColor3 = THEME.TextSecondary
+		wlClearBtn.TextColor3 = THEME.TextPrimary
+	else
+		wlSlotLabel.Text = "Empty"
+		wlSlotLabel.TextColor3 = THEME.TextMuted
+		wlClearBtn.TextColor3 = THEME.TextMuted
+	end
+end
+wlClearBtn.MouseButton1Click:Connect(function()
+	setController(nil)
+	chat("[ai] controller cleared")
+end)
+
+refreshWhitelistUI()
+end
